@@ -1,1 +1,104 @@
+
 <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAVEN STORE</title>
+<style>
+* { box-sizing: border-box; }
+body {
+margin: 0;
+font-family: Arial, sans-serif;
+background: #f7f5f0;
+color: #242424;
+}
+header {
+background: #202020;
+color: white;
+text-align: center;
+padding: 25px 15px;
+}
+header h1 {
+letter-spacing: 5px;
+}
+nav {
+padding: 15px;
+text-align: center;
+}
+nav a {
+color: #222;
+margin: 10px;
+text-decoration: none;
+}
+.hero {
+text-align: center;
+padding: 65px 15px;
+background: #e9e3d8;
+}
+.hero h2 {
+font-size: 30px;
+}
+button {
+background: #222;
+color: white;
+padding: 13px 25px;
+border: 0;
+border-radius: 5px;
+}
+.products {
+padding: 25px 15px;
+text-align: center;
+}
+.product {
+background: white;
+padding: 25px;
+margin: 15px auto;
+max-width: 350px;
+border-radius: 10px;
+}
+footer {
+background: #202020;
+color: white;
+text-align: center;
+padding: 25px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SAVEN STORE</h1>
+<p>Твой стиль — твой выбор</p>
+</header>
+
+<nav>
+<a href="#home">Главная</a>
+<a href="#products">Каталог</a>
+<a href="#contacts">Контакты</a>
+</nav>
+
+<section class="hero" id="home">
+<h2>Добро пожаловать!</h2>
+<p>Открой для себя новые стильные вещи</p>
+<button onclick="document.getElementById('products').scrollIntoView()">
+Смотреть каталог
+</button>
+</section>
+
+<section class="products" id="products">
+<h2>Наш каталог</h2>
+<div class="product">
+<h3>Новинки</h3>
+<p>Скоро здесь появятся наши товары.</p>
+</div>
+</section>
+
+<footer id="contacts">
+<h3>SAVEN STORE</h3>
+<p>Спасибо, что выбираете нас!</p>
+</footer>
+
+</body>
+</html>
+
