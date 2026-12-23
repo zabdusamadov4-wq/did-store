@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bek Store</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -153,6 +154,44 @@ h2 {font-size:20px;margin:24px 0 14px}
   width:35px;height:35px;font-size:20px;
 }
 .status {text-align:center;color:var(--muted);padding:20px}
+.profile-card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+  margin-top:20px;
+}
+.avatar {
+  width:65px;height:65px;
+  border-radius:50%;
+  background:#e9dfd1;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin-bottom:15px;
+  overflow:hidden;
+}
+.avatar img {width:100%;height:100%;object-fit:cover}
+.profile-name {font-size:20px;font-weight:bold;margin-bottom:7px}
+.profile-detail {
+  padding:13px 0;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.profile-note {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  margin-top:18px;
+}
+.profile-button {
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:10px;
+  background:var(--brown);
+  color:white;
+  margin-top:18px;
+}
 @media(min-width:650px) {
   .products {grid-template-columns:repeat(4,minmax(0,1fr))}
   .hero {min-height:240px}
@@ -194,7 +233,7 @@ h2 {font-size:20px;margin:24px 0 14px}
   <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome">Главная</span></button>
   <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"><strong>▦</strong><span id="navCatalog">Каталог</span></button>
   <button onclick="openCart()"><strong>🛒</strong><span id="navCart">Корзина</span></button>
-  <button onclick="alert(translations[lang].profileSoon)"><strong>♙</strong><span id="navProfile">Профиль</span></button>
+  <button onclick="openProfile()"><strong>♙</strong><span id="navProfile">Профиль</span></button>
 </nav>
 
 <div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()">
@@ -209,10 +248,26 @@ h2 {font-size:20px;margin:24px 0 14px}
   </div>
 </div>
 
+<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeProfile()">
+  <div class="drawer-content">
+    <div class="drawer-head">
+      <h2 id="profileTitle">Мой профиль</h2>
+      <button class="close" onclick="closeProfile()">×</button>
+    </div>
+    <div id="profileContent"></div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
 let allProducts = [];
 let cart = {};
@@ -235,8 +290,17 @@ const translations = {
   loading:"Загружаем товары...",
   error:"Не удалось загрузить товары. Попробуй обновить страницу.",
   checkout:"Оформление заказа скоро появится.",
-  profileSoon:"Раздел профиля скоро появится.",
-  noResults:"Товары не найдены"
+  noResults:"Товары не найдены",
+  profileTitle:"Мой профиль",
+  notTelegram:"Открой магазин через Telegram, чтобы увидеть данные своего аккаунта.",
+  noName:"Пользователь Telegram",
+  username:"Имя пользователя",
+  telegramId:"Telegram ID",
+  phone:"Номер телефона",
+  phoneInfo:"Номер телефона пока не подключён.",
+  orders:"История заказов",
+  ordersInfo:"История заказов появится после подключения оформления заказов.",
+  close:"Закрыть"
  },
  uz: {
   heroTitle:"Butun dunyodan xaridlar",
@@ -253,8 +317,17 @@ const translations = {
   loading:"Mahsulotlar yuklanmoqda...",
   error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
   checkout:"Buyurtma berish tez orada qo‘shiladi.",
-  profileSoon:"Profil bo‘limi tez orada qo‘shiladi.",
-  noResults:"Mahsulot topilmadi"
+  noResults:"Mahsulot topilmadi",
+  profileTitle:"Mening profilim",
+  notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
+  noName:"Telegram foydalanuvchisi",
+  username:"Foydalanuvchi nomi",
+  telegramId:"Telegram ID",
+  phone:"Telefon raqami",
+  phoneInfo:"Telefon raqami hali ulanmagan.",
+  orders:"Buyurtmalar tarixi",
+  ordersInfo:"Buyurtmalar tarixi buyurtma berish tizimi ulangandan keyin ko‘rinadi.",
+  close:"Yopish"
  }
 };
 
@@ -284,6 +357,7 @@ function applyLanguage() {
  document.getElementById("navProfile").textContent=t.profile;
  document.getElementById("cartTitle").textContent=t.cartTitle;
  document.getElementById("checkoutInfo").textContent=t.checkout;
+ document.getElementById("profileTitle").textContent=t.profileTitle;
  renderCategories();
  renderProducts();
  renderCart();
@@ -410,6 +484,42 @@ function openCart() {
 }
 function closeCart() {
  document.getElementById("cartDrawer").classList.remove("open");
+}
+
+function openProfile() {
+ const box=document.getElementById("profileContent");
+ const t=translations[lang];
+ const user=tg?.initDataUnsafe?.user;
+
+ if (!user) {
+  box.innerHTML=`
+   <div class="profile-card">
+    <div class="avatar">♙</div>
+    <div class="profile-name">${t.notTelegram}</div>
+   </div>`;
+ } else {
+  const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ") || t.noName;
+  const username=user.username ? "@"+user.username : "—";
+  const photo=user.photo_url
+    ? `<img src="${escapeHTML(user.photo_url)}" alt="">`
+    : "♙";
+
+  box.innerHTML=`
+   <div class="profile-card">
+    <div class="avatar">${photo}</div>
+    <div class="profile-name">${escapeHTML(fullName)}</div>
+    <div class="profile-detail"><b>${t.username}:</b> ${escapeHTML(username)}</div>
+    <div class="profile-detail"><b>${t.telegramId}:</b> ${escapeHTML(user.id)}</div>
+    <div class="profile-detail"><b>${t.phone}:</b> ${t.phoneInfo}</div>
+    <div class="profile-detail"><b>${t.orders}:</b> ${t.ordersInfo}</div>
+   </div>`;
+ }
+
+ document.getElementById("profileDrawer").classList.add("open");
+}
+
+function closeProfile() {
+ document.getElementById("profileDrawer").classList.remove("open");
 }
 
 applyLanguage();
