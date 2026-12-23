@@ -4,260 +4,415 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dit Store</title>
+<title>Bek Store</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
-header{background:#171717;color:white;padding:20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:25px;font-weight:bold}
-button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:bold}
-.lang{background:#333;color:white}
-main{max-width:1100px;margin:auto;padding:20px}
-.hero{background:#222;color:white;padding:28px;border-radius:16px;margin-bottom:20px}
-.hero h1{margin-top:0}
-h2{margin-top:25px}
-#categories{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.category{background:white;border:1px solid #ddd;white-space:nowrap}
-.category.active{background:#222;color:white}
-#products{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
-.product{background:white;border-radius:13px;padding:12px;box-shadow:0 2px 9px #0000000c}
-.product img{width:100%;height:145px;object-fit:cover;border-radius:9px;background:#eee}
-.product h3{font-size:16px;margin:10px 0}
-.price{font-weight:bold;margin:9px 0}
-.add{width:100%;background:#171717;color:white}
-.add:disabled{background:#999}
-.panel{background:white;border-radius:13px;padding:16px;margin-top:22px}
-.cart-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
-.cart-item button{padding:5px 9px;background:#eee}
-#total{font-size:19px;font-weight:bold}
-.status{padding:15px;background:white;border-radius:10px;margin:12px 0;color:#555}
-footer{text-align:center;padding:25px;color:#777}
+:root {
+  --bg:#f7f2e9;
+  --card:#fffdf9;
+  --brown:#49382b;
+  --muted:#958473;
+  --accent:#a77c54;
+  --line:#e9dfd1;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--brown);
+  font-family:Arial,sans-serif;
+}
+header {
+  background:var(--card);
+  padding:17px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.logo {font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--accent)}
+button {cursor:pointer;font:inherit}
+.lang {
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:8px 12px;
+  background:white;
+  color:var(--brown);
+}
+.hero {
+  margin:20px auto;
+  width:92%;
+  min-height:190px;
+  border-radius:20px;
+  padding:27px;
+  color:white;
+  background:linear-gradient(110deg,#68503c,#b99a78);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.hero h1 {font-size:29px;margin:0 0 10px}
+.hero p {margin:0 0 18px;color:#f3e9dd}
+.hero button {
+  background:#fffaf3;color:var(--brown);
+  border:0;border-radius:10px;
+  padding:12px 17px;width:max-content;
+  font-weight:bold;
+}
+main {width:92%;margin:auto;padding-bottom:100px}
+.search {
+  display:flex;gap:8px;
+  background:white;border:1px solid var(--line);
+  border-radius:13px;padding:0 13px;
+  align-items:center;margin:20px 0;
+}
+.search input {
+  width:100%;border:0;outline:0;
+  padding:15px 0;background:transparent;
+  font-size:15px;color:var(--brown);
+}
+h2 {font-size:20px;margin:24px 0 14px}
+.categories {
+  display:flex;gap:9px;overflow-x:auto;
+  padding-bottom:8px;
+}
+.cat {
+  white-space:nowrap;border:1px solid var(--line);
+  border-radius:20px;padding:10px 16px;
+  background:white;color:var(--brown);
+}
+.cat.active {background:var(--brown);color:white}
+.products {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.product {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:15px;overflow:hidden;
+}
+.product img {
+  width:100%;aspect-ratio:1/1;
+  object-fit:cover;background:#eee5d9;
+}
+.product-info {padding:11px}
+.product-name {
+  font-size:14px;font-weight:600;
+  min-height:35px;line-height:1.3;
+}
+.product-category {font-size:11px;color:var(--muted);margin:6px 0}
+.price {font-weight:800;font-size:15px;margin:8px 0}
+.add {
+  width:100%;border:0;border-radius:9px;
+  padding:11px 5px;background:var(--brown);
+  color:white;font-weight:bold;font-size:13px;
+}
+.empty {grid-column:1/-1;text-align:center;padding:35px 10px;color:var(--muted)}
+.bottom {
+  position:fixed;bottom:0;left:0;width:100%;
+  background:#fffdf9;border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;
+  padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+  z-index:8;
+}
+.bottom button {
+  background:none;border:0;color:var(--muted);
+  font-size:12px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;
+}
+.bottom strong {font-size:20px;color:var(--brown)}
+.drawer {
+  display:none;position:fixed;inset:0;
+  background:#0006;z-index:10;
+  justify-content:flex-end;
+}
+.drawer.open {display:flex}
+.drawer-content {
+  width:100%;max-width:480px;height:85%;
+  background:var(--bg);border-radius:22px 22px 0 0;
+  padding:20px;overflow:auto;margin-top:auto;
+}
+.drawer-head {display:flex;justify-content:space-between;align-items:center}
+.cart-item {
+  display:flex;justify-content:space-between;gap:10px;
+  padding:14px 0;border-bottom:1px solid var(--line);
+}
+.qty {display:flex;align-items:center;gap:10px}
+.qty button {
+  border:1px solid var(--line);background:white;
+  border-radius:7px;padding:5px 10px;
+}
+.total {font-size:19px;font-weight:bold;margin:20px 0}
+.close {
+  border:0;background:white;border-radius:50%;
+  width:35px;height:35px;font-size:20px;
+}
+.status {text-align:center;color:var(--muted);padding:20px}
+@media(min-width:650px) {
+  .products {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hero {min-height:240px}
+}
 </style>
 </head>
 <body>
+
 <header>
- <div class="top">
-  <div class="logo">DİT STORE</div>
-  <button class="lang" id="language">🇺🇿 O‘zbekcha</button>
- </div>
+  <div class="logo">BEK <span>STORE</span></div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="lang" id="langBtn">UZ</button>
+    <button class="lang" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
+  </div>
 </header>
 
+<section class="hero">
+  <h1 id="heroTitle">Покупки со всего мира</h1>
+  <p id="heroText">Китай · Турция · США — теперь в одном месте</p>
+  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" id="heroButton">Смотреть товары</button>
+</section>
+
 <main>
- <section class="hero">
-  <h1 id="welcome">Добро пожаловать в Dit Store!</h1>
-  <p id="subtitle">Выбирайте товары и оформляйте покупки.</p>
- </section>
+  <div class="search">
+    🔎
+    <input id="searchInput" placeholder="Найти товар...">
+  </div>
 
- <h2 id="catalogTitle">Каталог товаров</h2>
- <div id="categories"></div>
- <div id="status" class="status">Загружаем товары...</div>
- <div id="products"></div>
+  <h2 id="categoryTitle">Категории</h2>
+  <div class="categories" id="categories"></div>
 
- <section class="panel">
-  <h2 id="cartTitle">🛒 Корзина</h2>
-  <div id="cart"></div>
-  <p id="total">Итого: 0 сум</p>
- </section>
+  <h2 id="catalog">Популярные товары</h2>
+  <div class="products" id="products">
+    <div class="status">Загружаем товары...</div>
+  </div>
 </main>
 
-<footer>Dit Store © 2026</footer>
+<nav class="bottom">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome">Главная</span></button>
+  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"><strong>▦</strong><span id="navCatalog">Каталог</span></button>
+  <button onclick="openCart()"><strong>🛒</strong><span id="navCart">Корзина</span></button>
+  <button onclick="alert(translations[lang].profileSoon)"><strong>♙</strong><span id="navProfile">Профиль</span></button>
+</nav>
+
+<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()">
+  <div class="drawer-content">
+    <div class="drawer-head">
+      <h2 id="cartTitle">Моя корзина</h2>
+      <button class="close" onclick="closeCart()">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal">Итого: 0 so‘m</div>
+    <p class="status" id="checkoutInfo">Оформление заказа скоро появится.</p>
+  </div>
+</div>
 
 <script>
 const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let allProducts = [];
+let cart = {};
+let activeCategory = "all";
 let lang = "ru";
-let products = [];
-let cart = [];
-let selectedCategory = "all";
 
-const words = {
- ru:{
-  language:"🇺🇿 O‘zbekcha",
-  welcome:"Добро пожаловать в Dit Store!",
-  subtitle:"Выбирайте товары и оформляйте покупки.",
-  catalog:"Каталог товаров",
-  cart:"🛒 Корзина",
+const translations = {
+ ru: {
+  heroTitle:"Покупки со всего мира",
+  heroText:"Китай · Турция · США — теперь в одном месте",
+  heroButton:"Смотреть товары",
+  search:"Найти товар...",
+  categories:"Категории",
+  popular:"Популярные товары",
   all:"Все товары",
   add:"В корзину",
-  unavailable:"Нет в наличии",
+  home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
+  cartTitle:"Моя корзина",total:"Итого",
+  empty:"Товаров пока нет",
   loading:"Загружаем товары...",
-  empty:"Товаров пока нет.",
-  error:"Не удалось загрузить товары. Проверь подключение к Supabase.",
-  total:"Итого",
-  emptyCart:"Корзина пока пуста.",
-  remove:"Удалить"
+  error:"Не удалось загрузить товары. Попробуй обновить страницу.",
+  checkout:"Оформление заказа скоро появится.",
+  profileSoon:"Раздел профиля скоро появится.",
+  noResults:"Товары не найдены"
  },
- uz:{
-  language:"🇷🇺 Русский",
-  welcome:"Dit Store do‘koniga xush kelibsiz!",
-  subtitle:"Mahsulotlarni tanlang va xarid qiling.",
-  catalog:"Mahsulotlar katalogi",
-  cart:"🛒 Savat",
+ uz: {
+  heroTitle:"Butun dunyodan xaridlar",
+  heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",
+  heroButton:"Mahsulotlarni ko‘rish",
+  search:"Mahsulot qidirish...",
+  categories:"Kategoriyalar",
+  popular:"Mashhur mahsulotlar",
   all:"Barcha mahsulotlar",
   add:"Savatga",
-  unavailable:"Mavjud emas",
+  home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",
+  cartTitle:"Mening savatim",total:"Jami",
+  empty:"Hozircha mahsulotlar yo‘q",
   loading:"Mahsulotlar yuklanmoqda...",
-  empty:"Hozircha mahsulotlar yo‘q.",
-  error:"Mahsulotlarni yuklab bo‘lmadi. Supabase ulanishini tekshiring.",
-  total:"Jami",
-  emptyCart:"Savat hozircha bo‘sh.",
-  remove:"O‘chirish"
+  error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
+  checkout:"Buyurtma berish tez orada qo‘shiladi.",
+  profileSoon:"Profil bo‘limi tez orada qo‘shiladi.",
+  noResults:"Mahsulot topilmadi"
  }
 };
 
-function money(value){
- return new Intl.NumberFormat(lang==="uz"?"uz-UZ":"ru-RU")
- .format(Number(value)||0)+" so‘m";
+function money(value) {
+ return new Intl.NumberFormat("uz-UZ").format(Number(value)||0)+" so‘m";
 }
 
-function updateLanguage(){
- const w=words[lang];
- document.documentElement.lang=lang;
- document.getElementById("language").textContent=w.language;
- document.getElementById("welcome").textContent=w.welcome;
- document.getElementById("subtitle").textContent=w.subtitle;
- document.getElementById("catalogTitle").textContent=w.catalog;
- document.getElementById("cartTitle").textContent=w.cart;
+function escapeHTML(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function applyLanguage() {
+ const t = translations[lang];
+ document.documentElement.lang = lang;
+ document.getElementById("langBtn").textContent = lang==="ru"?"UZ":"RU";
+ document.getElementById("heroTitle").textContent=t.heroTitle;
+ document.getElementById("heroText").textContent=t.heroText;
+ document.getElementById("heroButton").textContent=t.heroButton;
+ document.getElementById("searchInput").placeholder=t.search;
+ document.getElementById("categoryTitle").textContent=t.categories;
+ document.getElementById("catalog").textContent=t.popular;
+ document.getElementById("navHome").textContent=t.home;
+ document.getElementById("navCatalog").textContent=t.catalog;
+ document.getElementById("navCart").textContent=t.cart;
+ document.getElementById("navProfile").textContent=t.profile;
+ document.getElementById("cartTitle").textContent=t.cartTitle;
+ document.getElementById("checkoutInfo").textContent=t.checkout;
  renderCategories();
  renderProducts();
  renderCart();
 }
 
-document.getElementById("language").addEventListener("click",()=>{
+document.getElementById("langBtn").addEventListener("click",()=>{
  lang=lang==="ru"?"uz":"ru";
- updateLanguage();
+ applyLanguage();
 });
 
-function renderCategories(){
- const area=document.getElementById("categories");
- area.replaceChildren();
-
- const all=document.createElement("button");
- all.className="category "+(selectedCategory==="all"?"active":"");
- all.textContent=words[lang].all;
- all.onclick=()=>{selectedCategory="all";renderCategories();renderProducts()};
- area.appendChild(all);
-
- const names=[...new Set(products.map(p=>p.category).filter(Boolean))];
+function renderCategories() {
+ const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
+ const t=translations[lang];
+ let html=`<button class="cat ${activeCategory==="all"?"active":""}" onclick="chooseCategory('all')">${t.all}</button>`;
  names.forEach(name=>{
-  const b=document.createElement("button");
-  b.className="category "+(selectedCategory===name?"active":"");
-  b.textContent=name;
-  b.onclick=()=>{selectedCategory=name;renderCategories();renderProducts()};
-  area.appendChild(b);
+  html+=`<button class="cat ${activeCategory===name?"active":""}" onclick="chooseCategory('${escapeHTML(name).replace(/'/g,"&#39;")}')">${escapeHTML(name)}</button>`;
  });
+ document.getElementById("categories").innerHTML=html;
 }
 
-function renderProducts(){
- const area=document.getElementById("products");
- area.replaceChildren();
- const filtered=selectedCategory==="all"
-  ?products:products.filter(p=>p.category===selectedCategory);
-
- if(filtered.length===0){
-  document.getElementById("status").textContent=words[lang].empty;
-  return;
- }
- document.getElementById("status").textContent="";
-
- filtered.forEach(p=>{
-  const card=document.createElement("article");
-  card.className="product";
-
-  const img=document.createElement("img");
-  img.src=p.image_url||"";
-  img.alt=p.name||"Dit Store";
-  img.onerror=()=>{img.style.display="none"};
-
-  const name=document.createElement("h3");
-  name.textContent=p.name||"";
-
-  const description=document.createElement("p");
-  description.textContent=p.description||"";
-
-  const price=document.createElement("div");
-  price.className="price";
-  price.textContent=money(p.price);
-
-  const add=document.createElement("button");
-  add.className="add";
-  add.textContent=p.in_stock===false?words[lang].unavailable:words[lang].add;
-  add.disabled=p.in_stock===false;
-  add.onclick=()=>addToCart(p);
-
-  card.append(img,name,description,price,add);
-  area.appendChild(card);
- });
-}
-
-function addToCart(product){
- const found=cart.find(item=>item.id===product.id);
- if(found)found.quantity++;
- else cart.push({...product,quantity:1});
- renderCart();
-}
-
-function renderCart(){
- const area=document.getElementById("cart");
- area.replaceChildren();
- let total=0;
-
- if(cart.length===0){
-  area.textContent=words[lang].emptyCart;
- }else{
-  cart.forEach(item=>{
-   total+=Number(item.price)*item.quantity;
-   const row=document.createElement("div");
-   row.className="cart-item";
-
-   const label=document.createElement("span");
-   label.textContent=item.name+" × "+item.quantity;
-
-   const right=document.createElement("span");
-   right.textContent=money(Number(item.price)*item.quantity)+" ";
-
-   const remove=document.createElement("button");
-   remove.textContent="−";
-   remove.onclick=()=>{
-    item.quantity--;
-    if(item.quantity<=0)cart=cart.filter(x=>x.id!==item.id);
-    renderCart();
-   };
-   right.appendChild(remove);
-   row.append(label,right);
-   area.appendChild(row);
-  });
- }
- document.getElementById("total").textContent=
- words[lang].total+": "+money(total);
-}
-
-async function loadProducts(){
- const status=document.getElementById("status");
- status.textContent=words[lang].loading;
-
- const {data,error}=await db
-  .from("products")
-  .select("id,name,description,price,category,image_url,in_stock")
-  .order("created_at",{ascending:false});
-
- if(error){
-  console.error(error);
-  status.textContent=words[lang].error;
-  return;
- }
-
- products=data||[];
+function chooseCategory(name) {
+ activeCategory=name;
  renderCategories();
  renderProducts();
 }
 
-updateLanguage();
+function renderProducts() {
+ const box=document.getElementById("products");
+ const search=document.getElementById("searchInput").value.toLowerCase().trim();
+ const t=translations[lang];
+
+ const list=allProducts.filter(p=>{
+  const matchesCategory=activeCategory==="all"||p.category===activeCategory;
+  const matchesSearch=String(p.name||"").toLowerCase().includes(search)||
+    String(p.category||"").toLowerCase().includes(search);
+  return matchesCategory&&matchesSearch;
+ });
+
+ if(!list.length) {
+  box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;
+  return;
+ }
+
+ box.innerHTML=list.map(p=>{
+  const image=p.image_url||"";
+  return `
+   <article class="product">
+    <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}"
+      onerror="this.style.display='none'">
+    <div class="product-info">
+     <div class="product-name">${escapeHTML(p.name)}</div>
+     <div class="product-category">${escapeHTML(p.category||"")}</div>
+     <div class="price">${money(p.price)}</div>
+     <button class="add" onclick="addToCart(${Number(p.id)})">${t.add}</button>
+    </div>
+   </article>`;
+ }).join("");
+}
+
+document.getElementById("searchInput").addEventListener("input",renderProducts);
+
+async function loadProducts() {
+ const box=document.getElementById("products");
+ box.innerHTML=`<div class="status">${translations[lang].loading}</div>`;
+ const {data,error}=await db.from("products")
+   .select("id,name,description,price,category,image_url,in_stock,created_at")
+   .order("created_at",{ascending:false});
+
+ if(error) {
+  console.error(error);
+  box.innerHTML=`<div class="empty">${translations[lang].error}</div>`;
+  return;
+ }
+ allProducts=(data||[]).filter(p=>p.in_stock!==false);
+ renderCategories();
+ renderProducts();
+}
+
+function addToCart(id) {
+ const product=allProducts.find(p=>Number(p.id)===Number(id));
+ if(!product) return;
+ if(!cart[id]) cart[id]={product,quantity:0};
+ cart[id].quantity++;
+ renderCart();
+}
+
+function changeQty(id,delta) {
+ if(!cart[id]) return;
+ cart[id].quantity+=delta;
+ if(cart[id].quantity<=0) delete cart[id];
+ renderCart();
+}
+
+function renderCart() {
+ const entries=Object.values(cart);
+ const count=entries.reduce((sum,item)=>sum+item.quantity,0);
+ const total=entries.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
+ document.getElementById("cartCount").textContent=count;
+ document.getElementById("cartTotal").textContent=
+  translations[lang].total+": "+money(total);
+
+ const box=document.getElementById("cartItems");
+ if(!entries.length) {
+  box.innerHTML=`<div class="status">${translations[lang].empty}</div>`;
+  return;
+ }
+ box.innerHTML=entries.map(item=>`
+  <div class="cart-item">
+   <div>
+    <b>${escapeHTML(item.product.name)}</b><br>
+    <small>${money(item.product.price)}</small>
+   </div>
+   <div class="qty">
+    <button onclick="changeQty(${Number(item.product.id)},-1)">−</button>
+    ${item.quantity}
+    <button onclick="changeQty(${Number(item.product.id)},1)">+</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+function openCart() {
+ document.getElementById("cartDrawer").classList.add("open");
+}
+function closeCart() {
+ document.getElementById("cartDrawer").classList.remove("open");
+}
+
+applyLanguage();
 loadProducts();
 </script>
 </body>
