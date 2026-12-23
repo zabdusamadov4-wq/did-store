@@ -1,501 +1,753 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bek Store</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEK STORE — Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#f7f2e9;
-  --card:#fffdf9;
-  --brown:#49382b;
-  --muted:#958473;
-  --accent:#a77c54;
-  --line:#e9dfd1;
-}
-* {box-sizing:border-box}
-body {margin:0;background:var(--bg);color:var(--brown);font-family:Arial,sans-serif;}
-header {
-  background:var(--card);padding:17px 5%;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:5;
-}
-.logo {font-size:23px;font-weight:900;letter-spacing:1px}
-.logo span {color:var(--accent)}
-button {cursor:pointer;font:inherit}
-.lang {
-  border:1px solid var(--line);border-radius:20px;padding:8px 12px;
-  background:white;color:var(--brown);
-}
-.hero {
-  margin:20px auto;width:92%;min-height:190px;border-radius:20px;padding:27px;
-  color:white;background:linear-gradient(110deg,#68503c,#b99a78);
-  display:flex;flex-direction:column;justify-content:center;
-}
-.hero h1 {font-size:29px;margin:0 0 10px}
-.hero p {margin:0 0 18px;color:#f3e9dd}
-.hero button {
-  background:#fffaf3;color:var(--brown);border:0;border-radius:10px;
-  padding:12px 17px;width:max-content;font-weight:bold;
-}
-main {width:92%;margin:auto;padding-bottom:100px}
-.search {
-  display:flex;gap:8px;background:white;border:1px solid var(--line);
-  border-radius:13px;padding:0 13px;align-items:center;margin:20px 0;
-}
-.search input {
-  width:100%;border:0;outline:0;padding:15px 0;background:transparent;
-  font-size:15px;color:var(--brown);
-}
-h2 {font-size:20px;margin:24px 0 14px}
-.categories {display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;}
-.cat {
-  white-space:nowrap;border:1px solid var(--line);border-radius:20px;
-  padding:10px 16px;background:white;color:var(--brown);
-}
-.cat.active {background:var(--brown);color:white}
-.products {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
-.product {
-  background:var(--card);border:1px solid var(--line);
-  border-radius:15px;overflow:hidden;
-}
-.product img {width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee5d9;}
-.product-info {padding:11px}
-.product-name {font-size:14px;font-weight:600;min-height:35px;line-height:1.3;}
-.product-category {font-size:11px;color:var(--muted);margin:6px 0}
-.price {font-weight:800;font-size:15px;margin:8px 0}
-.add {
-  width:100%;border:0;border-radius:9px;padding:11px 5px;
-  background:var(--brown);color:white;font-weight:bold;font-size:13px;
-}
-.empty {grid-column:1/-1;text-align:center;padding:35px 10px;color:var(--muted)}
-.bottom {
-  position:fixed;bottom:0;left:0;width:100%;background:#fffdf9;
-  border-top:1px solid var(--line);display:flex;justify-content:space-around;
-  padding:12px 5px calc(12px + env(safe-area-inset-bottom));z-index:8;
-}
-.bottom button {
-  background:none;border:0;color:var(--muted);font-size:12px;
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-}
-.bottom strong {font-size:20px;color:var(--brown)}
-.drawer {
-  display:none;position:fixed;inset:0;background:#0006;z-index:10;
-  justify-content:flex-end;
-}
-.drawer.open {display:flex}
-.drawer-content {
-  width:100%;max-width:480px;height:85%;background:var(--bg);
-  border-radius:22px 22px 0 0;padding:20px;overflow:auto;margin-top:auto;
-}
-.drawer-head {display:flex;justify-content:space-between;align-items:center}
-.cart-item {
-  display:flex;justify-content:space-between;gap:10px;
-  padding:14px 0;border-bottom:1px solid var(--line);
-}
-.qty {display:flex;align-items:center;gap:10px}
-.qty button {
-  border:1px solid var(--line);background:white;border-radius:7px;padding:5px 10px;
-}
-.total {font-size:19px;font-weight:bold;margin:20px 0}
-.close {
-  border:0;background:white;border-radius:50%;width:35px;height:35px;font-size:20px;
-}
-.status {text-align:center;color:var(--muted);padding:20px}
-.profile-card {
-  background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:20px;margin-top:20px;
-}
-.avatar {
-  width:65px;height:65px;border-radius:50%;background:#e9dfd1;
-  display:flex;align-items:center;justify-content:center;
-  font-size:28px;margin-bottom:15px;overflow:hidden;
-}
-.avatar img {width:100%;height:100%;object-fit:cover}
-.profile-name {font-size:20px;font-weight:bold;margin-bottom:7px}
-.profile-detail {
-  padding:13px 0;border-bottom:1px solid var(--line);
-  font-size:14px;overflow-wrap:anywhere;
-}
-.profile-note {color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px;}
-.profile-button {
-  width:100%;padding:13px;border:0;border-radius:10px;
-  background:var(--brown);color:white;margin-top:18px;
-}
-@media(min-width:650px) {
-  .products {grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hero {min-height:240px}
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#202124;font-family:Arial,sans-serif}
+header{background:#171717;color:white;padding:20px;font-size:22px;font-weight:bold}
+main{max-width:900px;margin:25px auto;padding:16px}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px #0000000c}
+h2{font-size:19px;margin-top:0}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+textarea{min-height:75px}
+button{background:#171717;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#e9e9e9;color:#222}
+.danger{background:#c93636}
+.hidden{display:none!important}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.product img{width:75px;height:75px;object-fit:cover;border-radius:9px;background:#eee}
+.product-info{flex:1;min-width:0}
+.product-info strong{display:block;overflow-wrap:anywhere}
+.product-actions{display:flex;gap:6px}
+.product-actions button{width:auto;padding:9px;font-size:12px}
+#message{padding:10px;color:#444;white-space:pre-wrap}
+label{display:block;margin-top:10px;font-size:14px}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">BEK <span>STORE</span></div>
-  <div style="display:flex;gap:10px;align-items:center">
-    <button class="lang" id="langBtn">UZ</button>
-    <button class="lang" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
-  </div>
-</header>
-
-<section class="hero">
-  <h1 id="heroTitle">Покупки со всего мира</h1>
-  <p id="heroText">Китай · Турция · США — теперь в одном месте</p>
-  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" id="heroButton">Смотреть товары</button>
-</section>
+<header>BEK STORE — ADMIN PANEL</header>
 
 <main>
-  <div class="search">
-    🔎
-    <input id="searchInput" placeholder="Найти товар...">
-  </div>
+<div id="message">Загрузка...</div>
 
-  <h2 id="categoryTitle">Категории</h2>
-  <div class="categories" id="categories"></div>
+<section id="login" class="card hidden">
+<h2>Вход администратора</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Пароль">
+<button id="loginBtn">Войти</button>
+</section>
 
-  <h2 id="catalog">Популярные товары</h2>
-  <div class="products" id="products">
-    <div class="status">Загружаем товары...</div>
-  </div>
-</main>
+<section id="dashboard" class="hidden">
 
-<nav class="bottom">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome">Главная</span></button>
-  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"><strong>▦</strong><span id="navCatalog">Каталог</span></button>
-  <button onclick="openCart()"><strong>🛒</strong><span id="navCart">Корзина</span></button>
-  <button onclick="openProfile()"><strong>♙</strong><span id="navProfile">Профиль</span></button>
-</nav>
-
-<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()">
-  <div class="drawer-content">
-    <div class="drawer-head">
-      <h2 id="cartTitle">Моя корзина</h2>
-      <button class="close" onclick="closeCart()">×</button>
-    </div>
-    <div id="cartItems"></div>
-    <div class="total" id="cartTotal">Итого: 0 so‘m</div>
-    <p class="status" id="checkoutInfo">Оформление заказа скоро появится.</p>
-  </div>
+<div class="card">
+<h2 id="formTitle">Добавить товар</h2>
+<input id="name" placeholder="Название товара">
+<textarea id="description" placeholder="Описание товара"></textarea>
+<input id="price" type="number" min="0" placeholder="Цена в сумах">
+<input id="category" placeholder="Категория">
+<label>Фотография товара</label>
+<input id="photo" type="file" accept="image/*">
+<label>
+<input id="stock" type="checkbox" checked style="width:auto">
+Товар в наличии
+</label>
+<button id="saveBtn">Сохранить товар</button>
+<button id="cancelBtn" class="secondary hidden">Отмена редактирования</button>
 </div>
 
-<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeProfile()">
-  <div class="drawer-content">
-    <div class="drawer-head">
-      <h2 id="profileTitle">Мой профиль</h2>
-      <button class="close" onclick="closeProfile()">×</button>
-    </div>
-    <div id="profileContent"></div>
-  </div>
-</div><script>
+<div class="card">
+<h2>Товары магазина</h2>
+<div id="products">Загрузка товаров...</div>
+</div>
+
+<button id="logoutBtn" class="secondary">Выйти из аккаунта</button>
+</section>
+</main>
+
+<script>
 const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET = "product-images";
 
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let editingId = null;
+let adminUser = null;
+
+function message(text) {
+  $("message").textContent = text;
 }
 
-let allProducts = [];
-let cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
-let activeCategory = "all";
-let lang = "ru";
-  let isAdmin = false;
+function showLogin() {
+  $("login").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+}
 
-async function checkAdmin() {
-  if (!tg || !tg.initData) {
-    console.log("Telegram authorization unavailable");
-    return false;
+function showDashboard() {
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
+
+async function checkAdmin(user) {
+  const {data,error} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+  return !!data;
+}
+
+async function checkSession() {
+  try {
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    const user = data.session?.user;
+
+    if(!user) {
+      showLogin();
+      message("Войдите в аккаунт администратора.");
+      return;
+    }
+
+    const allowed = await checkAdmin(user);
+
+    if(!allowed) {
+      await db.auth.signOut();
+      showLogin();
+      message("У этого аккаунта нет прав администратора.");
+      return;
+    }
+
+    adminUser = user;
+    showDashboard();
+    message("Вы вошли как администратор.");
+    await loadProducts();
+
+  } catch(error) {
+    message("Ошибка: " + error.message);
   }
+}
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password) {
+    message("Введите Email и пароль.");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  message("Выполняется вход...");
 
   try {
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/bright-responder`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          action: "verify_admin",
-          initData: tg.initData
-        })
-      }
-    );
+    const {error} = await db.auth.signInWithPassword({
+      email,password
+    });
 
-    const result = await response.json();
+    if(error) throw error;
+    await checkSession();
 
-    isAdmin = response.ok && result.authorized === true;
-
-    console.log("Admin status:", isAdmin);
-
-    return isAdmin;
-  } catch (error) {
-    console.error("Admin check failed:", error);
-    isAdmin = false;
-    return false;
+  } catch(error) {
+    message("Ошибка входа: " + error.message);
+  } finally {
+    $("loginBtn").disabled = false;
   }
-      }
-
-const translations = {
- ru: {
-  heroTitle:"Покупки со всего мира",
-  heroText:"Китай · Турция · США — теперь в одном месте",
-  heroButton:"Смотреть товары",
-  search:"Найти товар...",
-  categories:"Категории",
-  popular:"Популярные товары",
-  all:"Все товары",
-  add:"В корзину",
-  home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
-  cartTitle:"Моя корзина",total:"Итого",
-  empty:"Товаров пока нет",
-  emptyCart:"Корзина пуста",
-  loading:"Загружаем товары...",
-  error:"Не удалось загрузить товары. Попробуй обновить страницу.",
-  checkout:"Оформление заказа скоро появится.",
-  noResults:"Товары не найдены",
-  profileTitle:"Мой профиль",
-  notTelegram:"Открой магазин через Telegram, чтобы увидеть данные своего аккаунта.",
-  noName:"Пользователь Telegram",
-  username:"Имя пользователя",
-  telegramId:"Telegram ID",
-  phone:"Номер телефона",
-  phoneInfo:"Номер телефона пока не подключён.",
-  orders:"История заказов",
-  ordersInfo:"История заказов появится после подключения оформления заказов.",
-  close:"Закрыть"
- },
- uz: {
-  heroTitle:"Butun dunyodan xaridlar",
-  heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",
-  heroButton:"Mahsulotlarni ko‘rish",
-  search:"Mahsulot qidirish...",
-  categories:"Kategoriyalar",
-  popular:"Mashhur mahsulotlar",
-  all:"Barcha mahsulotlar",
-  add:"Savatga",
-  home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",
-  cartTitle:"Mening savatim",total:"Jami",
-  empty:"Hozircha mahsulotlar yo‘q",
-  emptyCart:"Savat bo‘sh",
-  loading:"Mahsulotlar yuklanmoqda...",
-  error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
-  checkout:"Buyurtma berish tez orada qo‘shiladi.",
-  noResults:"Mahsulot topilmadi",
-  profileTitle:"Mening profilim",
-  notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
-  noName:"Telegram foydalanuvchisi",
-  username:"Foydalanuvchi nomi",
-  telegramId:"Telegram ID",
-  phone:"Telefon raqami",
-  phoneInfo:"Telefon raqami hali ulanmagan.",
-  orders:"Buyurtmalar tarixi",
-  ordersInfo:"Buyurtmalar tarixi buyurtma berish tizimi ulangandan keyin ko‘rinadi.",
-  close:"Yopish"
- }
 };
 
-function money(value) {
- return new Intl.NumberFormat("uz-UZ").format(Number(value)||0)+" so‘m";
+async function uploadPhoto(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  const safeExt = /^[a-z0-9]+$/.test(ext) ? ext : "jpg";
+  const path = "products/" + crypto.randomUUID() + "." + safeExt;
+
+  const {error} = await db.storage
+    .from(BUCKET)
+    .upload(path,file,{upsert:false});
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from(BUCKET)
+    .getPublicUrl(path);
+
+  return data.publicUrl;
 }
 
-function escapeHTML(value) {
- return String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
+$("saveBtn").onclick = async () => {
+  const name = $("name").value.trim();
+  const description = $("description").value.trim();
+  const price = Number($("price").value);
+  const category = $("category").value.trim();
+  const file = $("photo").files[0];
 
-function applyLanguage() {
- const t = translations[lang];
- document.documentElement.lang = lang;
- document.getElementById("langBtn").textContent = lang==="ru"?"UZ":"RU";
- document.getElementById("heroTitle").textContent=t.heroTitle;
- document.getElementById("heroText").textContent=t.heroText;
- document.getElementById("heroButton").textContent=t.heroButton;
- document.getElementById("searchInput").placeholder=t.search;
- document.getElementById("categoryTitle").textContent=t.categories;
- document.getElementById("catalog").textContent=t.popular;
- document.getElementById("navHome").textContent=t.home;
- document.getElementById("navCatalog").textContent=t.catalog;
- document.getElementById("navCart").textContent=t.cart;
- document.getElementById("navProfile").textContent=t.profile;
- document.getElementById("cartTitle").textContent=t.cartTitle;
- document.getElementById("checkoutInfo").textContent=t.checkout;
- document.getElementById("profileTitle").textContent=t.profileTitle;
- renderCategories();
- renderProducts();
- renderCart();
-}
+  if(!name || !Number.isFinite(price) || price <= 0 || !category) {
+    message("Заполните название, категорию и правильную цену.");
+    return;
+  }
 
-document.getElementById("langBtn").addEventListener("click",()=>{
- lang=lang==="ru"?"uz":"ru";
- applyLanguage();
-});
+  $("saveBtn").disabled = true;
+  message("Сохраняем товар...");
 
-function renderCategories() {
- const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
- const t=translations[lang];
- let html=`<button class="cat ${activeCategory==="all"?"active":""}" data-cat="all" onclick="chooseCategory(this.dataset.cat)">${t.all}</button>`;
- names.forEach(name=>{
-  html+=`<button class="cat ${activeCategory===name?"active":""}" data-cat="${escapeHTML(name)}" onclick="chooseCategory(this.dataset.cat)">${escapeHTML(name)}</button>`;
- });
- document.getElementById("categories").innerHTML=html;
-}
+  try {
+    let image_url = null;
 
-function chooseCategory(name) {
- activeCategory=name;
- renderCategories();
- renderProducts();
-}
+    if(file) {
+      if(!file.type.startsWith("image/")) {
+        throw new Error("Выберите файл изображения.");
+      }
+      image_url = await uploadPhoto(file);
+    }
 
-function renderProducts() {
- const box=document.getElementById("products");
- const search=document.getElementById("searchInput").value.toLowerCase().trim();
- const t=translations[lang];
+    const product = {
+      name,
+      description,
+      price,
+      category,
+      in_stock: $("stock").checked
+    };
 
- const list=allProducts.filter(p=>{
-  const matchesCategory=activeCategory==="all"||p.category===activeCategory;
-  const matchesSearch=String(p.name||"").toLowerCase().includes(search)||
-    String(p.category||"").toLowerCase().includes(search);
-  return matchesCategory&&matchesSearch;
- });
+    if(image_url) product.image_url = image_url;
 
- if(!list.length) {
-  box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;
-  return;
- }
+    let result;
 
- box.innerHTML=list.map(p=>{
-  const image=p.image_url||"";
-  return `
-   <article class="product">
-    <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}"
-      onerror="this.style.display='none'">
-    <div class="product-info">
-     <div class="product-name">${escapeHTML(p.name)}</div>
-     <div class="product-category">${escapeHTML(p.category||"")}</div>
-     <div class="price">${money(p.price)}</div>
-     <button class="add" onclick="addToCart(${Number(p.id)})">${t.add}</button>
-    </div>
-   </article>`;
- }).join("");
-}
+    if(editingId) {
+      result = await db.from("products")
+        .update(product)
+        .eq("id",editingId);
+    } else {
+      if(!image_url) {
+        throw new Error("Добавьте фотографию товара.");
+      }
+      result = await db.from("products").insert(product);
+    }
 
-document.getElementById("searchInput").addEventListener("input",renderProducts);
+    if(result.error) throw result.error;
+
+    resetForm();
+    await loadProducts();
+    message("Товар успешно сохранён!");
+
+  } catch(error) {
+    message("Ошибка сохранения: " + error.message);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+};
 
 async function loadProducts() {
- const box=document.getElementById("products");
- box.innerHTML=`<div class="status">${translations[lang].loading}</div>`;
- const {data,error}=await db.from("products")
-   .select("id,name,description,price,category,image_url,in_stock,created_at")
-   .order("created_at",{ascending:false});
+  $("products").textContent = "Загрузка...";
 
- if(error) {
-  console.error(error);
-  box.innerHTML=`<div class="empty">${translations[lang].error}</div>`;
-  return;
- }
- allProducts=(data||[]).filter(p=>p.in_stock!==false);
- renderCategories();
- renderProducts();
+  const {data,error} = await db
+    .from("products")
+    .select("*");
+
+  if(error) {
+    $("products").textContent = "Ошибка: " + error.message;
+    return;
+  }
+
+  $("products").replaceChildren();
+
+  if(!data || data.length === 0) {
+    $("products").textContent = "Товаров пока нет.";
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.className = "product";
+
+    if(product.image_url) {
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name || "Товар";
+      item.append(img);
+    }
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const title = document.createElement("strong");
+    title.textContent = product.name;
+
+    const details = document.createElement("div");
+    details.textContent =
+      Number(product.price).toLocaleString("ru-RU") +
+      " сум · " + (product.in_stock ? "В наличии" : "Нет в наличии");
+
+    info.append(title,details);
+
+    const actions = document.createElement("div");
+    actions.className = "product-actions";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Изменить";
+    edit.onclick = () => editProduct(product);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Удалить";
+    remove.className = "danger";
+    remove.onclick = () => deleteProduct(product.id);
+
+    actions.append(edit,remove);
+    item.append(info,actions);
+    $("products").append(item);
+  });
 }
 
-function addToCart(id) {
- const product=allProducts.find(p=>Number(p.id)===Number(id));
- if(!product) return;
- if(!cart[id]) cart[id]={product,quantity:0};
- cart[id].quantity++;
- renderCart();
+function editProduct(product) {
+  editingId = product.id;
+
+  $("name").value = product.name || "";
+  $("description").value = product.description || "";
+  $("price").value = product.price || "";
+  $("category").value = product.category || "";
+  $("stock").checked = !!product.in_stock;
+
+  $("photo").value = "";
+  $("formTitle").textContent = "Изменить товар";
+  $("saveBtn").textContent = "Сохранить изменения";
+  $("cancelBtn").classList.remove("hidden");
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function changeQty(id,delta) {
- if(!cart[id]) return;
- cart[id].quantity+=delta;
- if(cart[id].quantity<=0) delete cart[id];
- renderCart();
+async function deleteProduct(id) {
+  if(!confirm("Удалить этот товар?")) return;
+
+  const {error} = await db.from("products")
+    .delete()
+    .eq("id",id);
+
+  if(error) {
+    message("Ошибка удаления: " + error.message);
+    return;
+  }
+
+  message("Товар удалён.");
+  await loadProducts();
 }
 
-function renderCart() {
- try { localStorage.setItem("cart", JSON.stringify(cart)); } catch {}
- const entries=Object.values(cart);
- const count=entries.reduce((sum,item)=>sum+item.quantity,0);
- const total=entries.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
- document.getElementById("cartCount").textContent=count;
- document.getElementById("cartTotal").textContent=
-  translations[lang].total+": "+money(total);
-
- const box=document.getElementById("cartItems");
- if(!entries.length) {
-  box.innerHTML=`<div class="status">${translations[lang].emptyCart}</div>`;
-  return;
- }
- box.innerHTML=entries.map(item=>`
-  <div class="cart-item">
-   <div>
-    <b>${escapeHTML(item.product.name)}</b><br>
-    <small>${money(item.product.price)}</small>
-   </div>
-   <div class="qty">
-    <button onclick="changeQty(${Number(item.product.id)},-1)">−</button>
-    ${item.quantity}
-    <button onclick="changeQty(${Number(item.product.id)},1)">+</button>
-   </div>
-  </div>
- `).join("");
+function resetForm() {
+  editingId = null;
+  $("name").value = "";
+  $("description").value = "";
+  $("price").value = "";
+  $("category").value = "";
+  $("photo").value = "";
+  $("stock").checked = true;
+  $("formTitle").textContent = "Добавить товар";
+  $("saveBtn").textContent = "Сохранить товар";
+  $("cancelBtn").classList.add("hidden");
 }
 
-function openCart() {
- document.getElementById("cartDrawer").classList.add("open");
+$("cancelBtn").onclick = resetForm;
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  adminUser = null;
+  showLogin();
+  message("Вы вышли из аккаунта.");
+};
+
+db.auth.onAuthStateChange((event) => {
+  if(event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
+
+checkSession();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEK STORE — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#202124;font-family:Arial,sans-serif}
+header{background:#171717;color:white;padding:20px;font-size:22px;font-weight:bold}
+main{max-width:900px;margin:25px auto;padding:16px}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px #0000000c}
+h2{font-size:19px;margin-top:0}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+textarea{min-height:75px}
+button{background:#171717;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#e9e9e9;color:#222}
+.danger{background:#c93636}
+.hidden{display:none!important}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.product img{width:75px;height:75px;object-fit:cover;border-radius:9px;background:#eee}
+.product-info{flex:1;min-width:0}
+.product-info strong{display:block;overflow-wrap:anywhere}
+.product-actions{display:flex;gap:6px}
+.product-actions button{width:auto;padding:9px;font-size:12px}
+#message{padding:10px;color:#444;white-space:pre-wrap}
+label{display:block;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>BEK STORE — ADMIN PANEL</header>
+
+<main>
+<div id="message">Загрузка...</div>
+
+<section id="login" class="card hidden">
+<h2>Вход администратора</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Пароль">
+<button id="loginBtn">Войти</button>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2 id="formTitle">Добавить товар</h2>
+<input id="name" placeholder="Название товара">
+<textarea id="description" placeholder="Описание товара"></textarea>
+<input id="price" type="number" min="0" placeholder="Цена в сумах">
+<input id="category" placeholder="Категория">
+<label>Фотография товара</label>
+<input id="photo" type="file" accept="image/*">
+<label>
+<input id="stock" type="checkbox" checked style="width:auto">
+Товар в наличии
+</label>
+<button id="saveBtn">Сохранить товар</button>
+<button id="cancelBtn" class="secondary hidden">Отмена редактирования</button>
+</div>
+
+<div class="card">
+<h2>Товары магазина</h2>
+<div id="products">Загрузка товаров...</div>
+</div>
+
+<button id="logoutBtn" class="secondary">Выйти из аккаунта</button>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
+const BUCKET = "product-images";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let editingId = null;
+let adminUser = null;
+
+function message(text) {
+  $("message").textContent = text;
 }
-function closeCart() {
- document.getElementById("cartDrawer").classList.remove("open");
+
+function showLogin() {
+  $("login").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
 }
 
-function openProfile() {
- const box=document.getElementById("profileContent");
- const t=translations[lang];
- const user=tg?.initDataUnsafe?.user;
-
- if (!user) {
-  box.innerHTML=`
-   <div class="profile-card">
-    <div class="avatar">♙</div>
-    <div class="profile-name">${t.notTelegram}</div>
-   </div>`;
- } else {
-  const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ") || t.noName;
-  const username=user.username ? "@"+user.username : "—";
-  const photo=user.photo_url
-    ? `<img src="${escapeHTML(user.photo_url)}" alt="">`
-    : "♙";
-
-  box.innerHTML=`
-   <div class="profile-card">
-    <div class="avatar">${photo}</div>
-    <div class="profile-name">${escapeHTML(fullName)}</div>
-    <div class="profile-detail"><b>${t.username}:</b> ${escapeHTML(username)}</div>
-    <div class="profile-detail"><b>${t.telegramId}:</b> ${escapeHTML(user.id)}</div>
-    <div class="profile-detail"><b>${t.phone}:</b> ${t.phoneInfo}</div>
-    <div class="profile-detail"><b>${t.orders}:</b> ${t.ordersInfo}</div>
-   </div>`;
- }
-
- document.getElementById("profileDrawer").classList.add("open");
+function showDashboard() {
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
 }
 
-function closeProfile() {
- document.getElementById("profileDrawer").classList.remove("open");
+async function checkAdmin(user) {
+  const {data,error} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+  return !!data;
 }
 
-applyLanguage();
-loadProducts();
-checkAdmin();
+async function checkSession() {
+  try {
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    const user = data.session?.user;
+
+    if(!user) {
+      showLogin();
+      message("Войдите в аккаунт администратора.");
+      return;
+    }
+
+    const allowed = await checkAdmin(user);
+
+    if(!allowed) {
+      await db.auth.signOut();
+      showLogin();
+      message("У этого аккаунта нет прав администратора.");
+      return;
+    }
+
+    adminUser = user;
+    showDashboard();
+    message("Вы вошли как администратор.");
+    await loadProducts();
+
+  } catch(error) {
+    message("Ошибка: " + error.message);
+  }
+}
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password) {
+    message("Введите Email и пароль.");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  message("Выполняется вход...");
+
+  try {
+    const {error} = await db.auth.signInWithPassword({
+      email,password
+    });
+
+    if(error) throw error;
+    await checkSession();
+
+  } catch(error) {
+    message("Ошибка входа: " + error.message);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+};
+
+async function uploadPhoto(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  const safeExt = /^[a-z0-9]+$/.test(ext) ? ext : "jpg";
+  const path = "products/" + crypto.randomUUID() + "." + safeExt;
+
+  const {error} = await db.storage
+    .from(BUCKET)
+    .upload(path,file,{upsert:false});
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from(BUCKET)
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+$("saveBtn").onclick = async () => {
+  const name = $("name").value.trim();
+  const description = $("description").value.trim();
+  const price = Number($("price").value);
+  const category = $("category").value.trim();
+  const file = $("photo").files[0];
+
+  if(!name || !Number.isFinite(price) || price <= 0 || !category) {
+    message("Заполните название, категорию и правильную цену.");
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  message("Сохраняем товар...");
+
+  try {
+    let image_url = null;
+
+    if(file) {
+      if(!file.type.startsWith("image/")) {
+        throw new Error("Выберите файл изображения.");
+      }
+      image_url = await uploadPhoto(file);
+    }
+
+    const product = {
+      name,
+      description,
+      price,
+      category,
+      in_stock: $("stock").checked
+    };
+
+    if(image_url) product.image_url = image_url;
+
+    let result;
+
+    if(editingId) {
+      result = await db.from("products")
+        .update(product)
+        .eq("id",editingId);
+    } else {
+      if(!image_url) {
+        throw new Error("Добавьте фотографию товара.");
+      }
+      result = await db.from("products").insert(product);
+    }
+
+    if(result.error) throw result.error;
+
+    resetForm();
+    await loadProducts();
+    message("Товар успешно сохранён!");
+
+  } catch(error) {
+    message("Ошибка сохранения: " + error.message);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+};
+
+async function loadProducts() {
+  $("products").textContent = "Загрузка...";
+
+  const {data,error} = await db
+    .from("products")
+    .select("*");
+
+  if(error) {
+    $("products").textContent = "Ошибка: " + error.message;
+    return;
+  }
+
+  $("products").replaceChildren();
+
+  if(!data || data.length === 0) {
+    $("products").textContent = "Товаров пока нет.";
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.className = "product";
+
+    if(product.image_url) {
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name || "Товар";
+      item.append(img);
+    }
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const title = document.createElement("strong");
+    title.textContent = product.name;
+
+    const details = document.createElement("div");
+    details.textContent =
+      Number(product.price).toLocaleString("ru-RU") +
+      " сум · " + (product.in_stock ? "В наличии" : "Нет в наличии");
+
+    info.append(title,details);
+
+    const actions = document.createElement("div");
+    actions.className = "product-actions";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Изменить";
+    edit.onclick = () => editProduct(product);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Удалить";
+    remove.className = "danger";
+    remove.onclick = () => deleteProduct(product.id);
+
+    actions.append(edit,remove);
+    item.append(info,actions);
+    $("products").append(item);
+  });
+}
+
+function editProduct(product) {
+  editingId = product.id;
+
+  $("name").value = product.name || "";
+  $("description").value = product.description || "";
+  $("price").value = product.price || "";
+  $("category").value = product.category || "";
+  $("stock").checked = !!product.in_stock;
+
+  $("photo").value = "";
+  $("formTitle").textContent = "Изменить товар";
+  $("saveBtn").textContent = "Сохранить изменения";
+  $("cancelBtn").classList.remove("hidden");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteProduct(id) {
+  if(!confirm("Удалить этот товар?")) return;
+
+  const {error} = await db.from("products")
+    .delete()
+    .eq("id",id);
+
+  if(error) {
+    message("Ошибка удаления: " + error.message);
+    return;
+  }
+
+  message("Товар удалён.");
+  await loadProducts();
+}
+
+function resetForm() {
+  editingId = null;
+  $("name").value = "";
+  $("description").value = "";
+  $("price").value = "";
+  $("category").value = "";
+  $("photo").value = "";
+  $("stock").checked = true;
+  $("formTitle").textContent = "Добавить товар";
+  $("saveBtn").textContent = "Сохранить товар";
+  $("cancelBtn").classList.add("hidden");
+}
+
+$("cancelBtn").onclick = resetForm;
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  adminUser = null;
+  showLogin();
+  message("Вы вышли из аккаунта.");
+};
+
+db.auth.onAuthStateChange((event) => {
+  if(event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
+
+checkSession();
 </script>
 </body>
 </html>
