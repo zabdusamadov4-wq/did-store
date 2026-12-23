@@ -204,6 +204,43 @@ let cart = {};
 try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
 let activeCategory = "all";
 let lang = "ru";
+  let isAdmin = false;
+
+async function checkAdmin() {
+  if (!tg || !tg.initData) {
+    console.log("Telegram authorization unavailable");
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/bright-responder`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: "verify_admin",
+          initData: tg.initData
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    isAdmin = response.ok && result.authorized === true;
+
+    console.log("Admin status:", isAdmin);
+
+    return isAdmin;
+  } catch (error) {
+    console.error("Admin check failed:", error);
+    isAdmin = false;
+    return false;
+  }
+      }
 
 const translations = {
  ru: {
@@ -458,6 +495,7 @@ function closeProfile() {
 
 applyLanguage();
 loadProducts();
+checkAdmin();
 </script>
 </body>
 </html>
