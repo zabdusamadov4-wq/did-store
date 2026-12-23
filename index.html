@@ -1,243 +1,581 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b50">
 <title>BEK STORE</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
+:root{
+  --bg:#f8f9f7;
+  --white:#fff;
+  --green:#176b50;
+  --green-dark:#10513d;
+  --green-light:#e8f2ed;
+  --dark:#242b29;
+  --muted:#89938e;
+  --line:#e8ece8;
+  --gold:#c5a46d;
+  --shadow:0 8px 28px rgba(28,52,42,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f7f5f0;color:#222;font-family:Arial,sans-serif}
-header{background:#171717;color:white;padding:20px}
-header h1{margin:0;font-size:24px}
-header p{margin:6px 0 0;color:#ccc;font-size:13px}
-main{padding:16px;max-width:900px;margin:auto}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
-.categories{display:flex;gap:8px;overflow:auto;padding:14px 0}
-.cat{border:0;background:#e9e5dc;padding:10px 16px;border-radius:20px;white-space:nowrap}
-.cat.active{background:#222;color:white}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #0000000c}
-.product img{width:100%;height:155px;object-fit:cover;background:#eee}
-.info{padding:11px}
-.info h3{font-size:15px;margin:0 0 7px}
-.desc{font-size:12px;color:#777;min-height:28px}
-.price{font-weight:bold;margin:9px 0}
+body{
+  margin:0;background:var(--bg);color:var(--dark);
+  font-family:'DM Sans',Arial,sans-serif;
+}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-.buy{width:100%;padding:11px;background:#171717;color:white;border:0;border-radius:9px}
-.cart{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px;box-shadow:0 -2px 12px #0002}
-.cart button{width:100%;padding:14px;background:#171717;color:white;border:0;border-radius:12px;font-size:16px}
-#checkout{display:none;background:white;padding:16px;border-radius:14px;margin:16px 0 90px}
-#checkout input,#checkout textarea{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #ddd;border-radius:9px;font-size:15px}
-#checkout button{width:100%;padding:14px;background:#171717;color:white;border:0;border-radius:10px}
-#message{text-align:center;padding:20px;color:#777}
-@media(min-width:650px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+header{
+  height:70px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;background:#fff;
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:5;
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px}
+.logo span{color:var(--green)}
+.header-actions{display:flex;gap:9px;align-items:center}
+.header-btn{
+  border:1px solid var(--line);background:white;border-radius:12px;
+  padding:10px 13px;color:var(--dark);font-weight:600;
+}
+.hero{
+  width:92%;max-width:1200px;margin:22px auto;
+  min-height:235px;border-radius:24px;overflow:hidden;
+  padding:32px;display:flex;align-items:center;
+  background:linear-gradient(115deg,#123f31,#176b50 65%,#39866a);
+  color:white;position:relative;
+}
+.hero:after{
+  content:"";position:absolute;width:260px;height:260px;
+  border:1px solid #ffffff25;border-radius:50%;
+  right:8%;top:-80px;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff08;
+}
+.hero-content{position:relative;z-index:1;max-width:540px}
+.hero-label{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:#d7e8df;margin-bottom:13px;
+}
+.hero h1{font-size:clamp(28px,5vw,43px);line-height:1.12;margin:0 0 12px}
+.hero p{font-size:14px;line-height:1.6;color:#e0eee7;margin:0 0 22px}
+.hero-button{
+  border:0;border-radius:11px;padding:13px 19px;
+  background:#fff;color:var(--green-dark);font-weight:700;
+}
+main{width:92%;max-width:1200px;margin:auto;padding-bottom:110px}
+.search{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  display:flex;align-items:center;gap:10px;padding:0 15px;
+  margin:24px 0;
+}
+.search input{
+  width:100%;border:0;outline:0;padding:16px 0;
+  background:transparent;color:var(--dark);font-size:15px;
+}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:27px 0 14px;
+}
+h2{font-size:20px;margin:0;font-weight:800}
+.section-sub{font-size:12px;color:var(--muted)}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:2px 0 10px}
+.categories::-webkit-scrollbar{display:none}
+.cat{
+  flex-shrink:0;border:1px solid var(--line);border-radius:30px;
+  padding:10px 16px;background:#fff;color:var(--dark);
+  font-size:13px;font-weight:600;
+}
+.cat.active{background:var(--green);color:white;border-color:var(--green)}
+.products{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+.product{
+  background:#fff;border:1px solid var(--line);
+  border-radius:17px;overflow:hidden;transition:.2s;
+}
+.product:active{transform:scale(.98)}
+.product-image{
+  width:100%;aspect-ratio:1/1;object-fit:cover;
+  display:block;background:#edf1ed;
+}
+.product-info{padding:12px}
+.product-category{font-size:11px;color:var(--muted);margin-bottom:6px}
+.product-name{font-size:14px;font-weight:700;line-height:1.35;min-height:37px}
+.product-price{font-size:16px;font-weight:800;color:var(--green);margin:10px 0}
+.add{
+  width:100%;border:0;border-radius:10px;padding:11px 5px;
+  background:var(--green);color:white;font-size:13px;font-weight:700;
+}
+.add:active,.hero-button:active{opacity:.8}
+.empty{
+  grid-column:1/-1;text-align:center;padding:35px 12px;
+  background:white;border-radius:15px;color:var(--muted);
+}
+.status{text-align:center;padding:30px 10px;color:var(--muted)}
+.bottom{
+  position:fixed;bottom:0;left:0;width:100%;
+  background:#ffffffed;backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:flex;
+  justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+  z-index:8;
+}
+.bottom button{
+  border:0;background:none;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;
+}
+.bottom strong{font-size:21px;color:var(--green)}
+.drawer{
+  display:none;position:fixed;inset:0;background:#0006;
+  z-index:20;justify-content:center;align-items:flex-end;
+}
+.drawer.open{display:flex}
+.drawer-content{
+  width:100%;max-width:520px;max-height:90%;
+  overflow:auto;background:var(--bg);border-radius:23px 23px 0 0;
+  padding:20px 20px calc(25px + env(safe-area-inset-bottom));
+}
+.drawer-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;
+}
+.drawer-head h2{font-size:20px}
+.close{
+  width:36px;height:36px;border:0;border-radius:50%;
+  background:white;font-size:22px;color:var(--dark);
+}
+.cart-item{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
+}
+.cart-item-name{font-size:14px;font-weight:700}
+.cart-item-price{font-size:12px;color:var(--muted);margin-top:5px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{
+  width:30px;height:30px;border:1px solid var(--line);
+  border-radius:8px;background:white;font-size:17px;
+}
+.total{font-size:19px;font-weight:800;margin:20px 0}
+.primary{
+  width:100%;padding:14px;border:0;border-radius:12px;
+  background:var(--green);color:white;font-weight:700;
+}
+.form-field{margin:12px 0}
+.form-field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.form-field input,.form-field textarea{
+  width:100%;padding:13px;border:1px solid var(--line);
+  border-radius:10px;background:white;outline:none;color:var(--dark);
+}
+.form-field textarea{min-height:75px;resize:vertical}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--green)}
+.profile-card{
+  background:white;border:1px solid var(--line);
+  border-radius:16px;padding:20px;margin-top:10px;
+}
+.avatar{
+  width:64px;height:64px;border-radius:50%;background:var(--green-light);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--green);font-size:27px;margin-bottom:14px;overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:18px;font-weight:800;margin-bottom:10px}
+.profile-detail{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+@media(min-width:650px){
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .hero{min-height:270px}
+}
+@media(min-width:950px){
+  .products{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<h1>BEK STORE</h1>
-<p>Добро пожаловать в наш магазин</p>
+  <div class="logo">BEK <span>STORE</span></div>
+  <div class="header-actions">
+    <button class="header-btn" id="langBtn">UZ</button>
+    <button class="header-btn" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
+  </div>
 </header>
 
-<main>
-<input class="search" id="search" placeholder="Поиск товаров..." oninput="renderProducts()">
-<div class="categories" id="categories"></div>
-<div id="message">Загрузка товаров...</div>
-<div class="products" id="products"></div>
-
-<section id="checkout">
-<h2>Оформление заказа</h2>
-<label>Ваше имя</label>
-<input id="customerName" placeholder="Введите имя">
-<label>Номер телефона</label>
-<input id="customerPhone" placeholder="+998..." type="tel">
-<label>Адрес доставки</label>
-<textarea id="customerAddress" placeholder="Введите адрес"></textarea>
-<button onclick="placeOrder()">Подтвердить заказ</button>
-<p id="orderMessage"></p>
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-label">BEK STORE · ONLINE SHOP</div>
+    <h1 id="heroTitle">Покупки со всего мира</h1>
+    <p id="heroText">Китай · Турция · США — всё, что тебе нужно, в одном месте.</p>
+    <button class="hero-button" id="heroButton"
+      onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+      Смотреть товары
+    </button>
+  </div>
 </section>
+
+<main>
+  <div class="search">
+    <span>⌕</span>
+    <input id="searchInput" placeholder="Найти товар...">
+  </div>
+
+  <div class="section-head">
+    <h2 id="categoryTitle">Категории</h2>
+  </div>
+  <div class="categories" id="categories"></div>
+
+  <div class="section-head">
+    <h2 id="catalog">Популярные товары</h2>
+    <span class="section-sub" id="productCount"></span>
+  </div>
+  <div class="products" id="products">
+    <div class="status">Загружаем товары...</div>
+  </div>
 </main>
 
-<div class="cart">
-<button onclick="showCheckout()">Корзина · <span id="cartCount">0</span> шт. · <span id="cartTotal">0</span> сум</button>
+<nav class="bottom">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <strong>⌂</strong><span id="navHome">Главная</span>
+  </button>
+  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+    <strong>▦</strong><span id="navCatalog">Каталог</span>
+  </button>
+  <button onclick="openCart()">
+    <strong>🛒</strong><span id="navCart">Корзина</span>
+  </button>
+  <button onclick="openProfile()">
+    <strong>♙</strong><span id="navProfile">Профиль</span>
+  </button>
+</nav>
+
+<!-- Корзина -->
+<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()">
+  <div class="drawer-content">
+    <div class="drawer-head">
+      <h2 id="cartTitle">Моя корзина</h2>
+      <button class="close" onclick="closeCart()">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal">Итого: 0 сум</div>
+
+    <div id="checkoutForm" style="display:none">
+      <h2 id="checkoutTitle">Оформление заказа</h2>
+      <div class="form-field">
+        <label id="nameLabel">Ваше имя</label>
+        <input id="customerName" autocomplete="name" placeholder="Имя">
+      </div>
+      <div class="form-field">
+        <label id="phoneLabel">Номер телефона</label>
+        <input id="customerPhone" type="tel" autocomplete="tel" placeholder="+998">
+      </div>
+      <div class="form-field">
+        <label id="addressLabel">Адрес доставки</label>
+        <textarea id="customerAddress" placeholder="Город, улица, дом"></textarea>
+      </div>
+      <button class="primary" id="submitOrder" onclick="placeOrder()">Подтвердить заказ</button>
+      <p id="orderMessage" class="notice"></p>
+    </div>
+
+    <button class="primary" id="checkoutButton" onclick="showCheckout()">Оформить заказ</button>
+  </div>
+</div>
+
+<!-- Профиль -->
+<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeProfile()">
+  <div class="drawer-content">
+    <div class="drawer-head">
+      <h2 id="profileTitle">Мой профиль</h2>
+      <button class="close" onclick="closeProfile()">×</button>
+    </div>
+    <div id="profileContent"></div>
+  </div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
-let products = [];
-let cart = [];
-let selectedCategory = "Все";
+let allProducts = [];
+let cart = {};
+let activeCategory = "all";
+let lang = "ru";
 
-const money = n => Number(n).toLocaleString("ru-RU") + " сум";
+try {
+  cart = JSON.parse(localStorage.getItem("bek_store_cart")) || {};
+} catch {
+  cart = {};
+}
 
-async function loadProducts(){
-  const {data,error} = await db
-    .from("products")
-    .select("*")
-    .eq("in_stock",true)
-    .order("created_at",{ascending:false});
-
-  if(error){
-    document.getElementById("message").textContent =
-      "Не удалось загрузить товары: " + error.message;
-    return;
+const translations = {
+  ru: {
+    heroTitle:"Покупки со всего мира",
+    heroText:"Китай · Турция · США — всё, что тебе нужно, в одном месте.",
+    heroButton:"Смотреть товары",
+    search:"Найти товар...",
+    categories:"Категории",
+    popular:"Популярные товары",
+    all:"Все товары",
+    add:"В корзину",
+    home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
+    cartTitle:"Моя корзина",total:"Итого",
+    empty:"Пока товаров нет",
+    emptyCart:"Корзина пуста",
+    loading:"Загружаем товары...",
+    error:"Не удалось загрузить товары. Попробуй обновить страницу.",
+    noResults:"Товары не найдены",
+    checkout:"Оформить заказ",
+    checkoutTitle:"Оформление заказа",
+    name:"Ваше имя",phone:"Номер телефона",address:"Адрес доставки",
+    submit:"Подтвердить заказ",
+    fill:"Заполни все поля.",
+    sending:"Отправляем заказ...",
+    success:"Заказ успешно оформлен! Спасибо за покупку.",
+    profileTitle:"Мой профиль",
+    notTelegram:"Открой магазин через Telegram, чтобы увидеть данные аккаунта.",
+    noName:"Пользователь Telegram",
+    username:"Имя пользователя",
+    telegramId:"Telegram ID",
+    phoneInfo:"Номер телефона не подключён.",
+    close:"Закрыть"
+  },
+  uz: {
+    heroTitle:"Butun dunyodan xaridlar",
+    heroText:"Xitoy · Turkiya · AQSh — kerakli mahsulotlar bir joyda.",
+    heroButton:"Mahsulotlarni ko‘rish",
+    search:"Mahsulot qidirish...",
+    categories:"Kategoriyalar",
+    popular:"Mashhur mahsulotlar",
+    all:"Barcha mahsulotlar",
+    add:"Savatga",
+    home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",
+    cartTitle:"Mening savatim",total:"Jami",
+    empty:"Hozircha mahsulotlar yo‘q",
+    emptyCart:"Savat bo‘sh",
+    loading:"Mahsulotlar yuklanmoqda...",
+    error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
+    noResults:"Mahsulot topilmadi",
+    checkout:"Buyurtma berish",
+    checkoutTitle:"Buyurtmani rasmiylashtirish",
+    name:"Ismingiz",phone:"Telefon raqami",address:"Yetkazib berish manzili",
+    submit:"Buyurtmani tasdiqlash",
+    fill:"Barcha maydonlarni to‘ldiring.",
+    sending:"Buyurtma yuborilmoqda...",
+    success:"Buyurtma muvaffaqiyatli yuborildi! Rahmat.",
+    profileTitle:"Mening profilim",
+    notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
+    noName:"Telegram foydalanuvchisi",
+    username:"Foydalanuvchi nomi",
+    telegramId:"Telegram ID",
+    phoneInfo:"Telefon raqami ulanmagan.",
+    close:"Yopish"
   }
+};
 
-  products = data || [];
-  loadCategories();
-  renderProducts();
-  document.getElementById("message").textContent =
-    products.length ? "" : "Пока товаров нет.";
+function t(key) {
+  return translations[lang][key] || key;
 }
 
-function loadCategories(){
-  const names = ["Все",...new Set(products.map(p=>p.category).filter(Boolean))];
-  document.getElementById("categories").innerHTML = names.map(name=>
-    `<button class="cat ${name===selectedCategory?'active':''}"
-      onclick="chooseCategory(${JSON.stringify(name).replace(/</g,'\\u003c')})">${escapeHTML(name)}</button>`
-  ).join("");
+function money(value) {
+  return new Intl.NumberFormat("uz-UZ").format(Number(value)||0) + " so‘m";
 }
 
-function chooseCategory(name){
-  selectedCategory=name;
-  loadCategories();
-  renderProducts();
-}
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
 
-function renderProducts(){
-  const query=document.getElementById("search").value.toLowerCase();
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.getElementById("langBtn").textContent = lang==="ru"?"UZ":"RU";
 
-  const filtered=products.filter(p=>{
-    const categoryOK=selectedCategory==="Все" || p.category===selectedCategory;
-    const searchOK=(p.name||"").toLowerCase().includes(query);
-    return categoryOK && searchOK;
+  document.getElementById("heroTitle").textContent=t("heroTitle");
+  document.getElementById("heroText").textContent=t("heroText");
+  document.getElementById("heroButton").textContent=t("heroButton");
+  document.getElementById("searchInput").placeholder=t("search");
+  document.getElementById("categoryTitle").textContent=t("categories");
+  document.getElementById("catalog").textContent=t("popular");
+  document.getElementById("navHome").textContent=t("home");
+  document.getElementById("navCatalog").textContent=t("catalog");
+  document.getElementById("navCart").textContent=t("cart");
+  document.getElementById("navProfile").textContent=t("profile");
+  document.getElementById("cartTitle").textContent=t("cartTitle");
+  document.getElementById("checkoutTitle").textContent=t("checkoutTitle");
+  document.getElementById("nameLabel").textContent=t("name");
+  document.getElementById("phoneLabel").textContent=t("phone");
+  document.getElementById("addressLabel").textContent=t("address");
+  document.getElementById("submitOrder").textContent=t("submit");
+  document.getElementById("checkoutButton").textContent=t("checkout");
+  document.getElementById("profileTitle").textContent=t("profileTitle");
+
+  renderCategories();
+  renderProducts();
+  renderCart();
+}
+
+document.getElementById("langBtn").addEventListener("click",()=>{
+  lang=lang==="ru"?"uz":"ru";
+  applyLanguage();
+});
+
+async function loadProducts() {
+  const box=document.getElementById("products");
+  box.innerHTML=`<div class="status">${t("loading")}</div>`;
+
+  const {data,error}=await db.from("products")
+    .select("id,name,description,price,category,image_url,in_stock,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    console.error("Products error:",error);
+    box.innerHTML=`<div class="empty">${t("error")}<br><small>${escapeHTML(error.message)}</small></div>`;
+    return;
+  }
+
+  allProducts=(data||[]).filter(p=>p.in_stock!==false);
+  renderCategories();
+  renderProducts();
+}
+
+function renderCategories() {
+  const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
+  let html=`<button class="cat ${activeCategory==="all"?"active":""}" data-category="all">${t("all")}</button>`;
+
+  names.forEach(name=>{
+    html+=`<button class="cat ${activeCategory===name?"active":""}" data-category="${escapeHTML(name)}">${escapeHTML(name)}</button>`;
   });
 
-  document.getElementById("products").innerHTML=filtered.map(p=>`
+  const box=document.getElementById("categories");
+  box.innerHTML=html;
+
+  box.querySelectorAll("[data-category]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      activeCategory=button.dataset.category;
+      renderCategories();
+      renderProducts();
+    });
+  });
+}
+
+function renderProducts() {
+  const box=document.getElementById("products");
+  const search=document.getElementById("searchInput").value.toLowerCase().trim();
+
+  const list=allProducts.filter(p=>{
+    const categoryOK=activeCategory==="all"||p.category===activeCategory;
+    const searchOK=String(p.name||"").toLowerCase().includes(search)||
+      String(p.category||"").toLowerCase().includes(search);
+    return categoryOK&&searchOK;
+  });
+
+  document.getElementById("productCount").textContent=list.length;
+
+  if(!list.length) {
+    box.innerHTML=`<div class="empty">${allProducts.length?t("noResults"):t("empty")}</div>`;
+    return;
+  }
+
+  box.innerHTML=list.map(p=>`
     <article class="product">
-      <img src="${escapeHTML(p.image_url || "")}" alt="${escapeHTML(p.name)}"
-        onerror="this.style.display='none'">
-      <div class="info">
-        <h3>${escapeHTML(p.name)}</h3>
-        <div class="desc">${escapeHTML(p.description || "")}</div>
-        <div class="price">${money(p.price)}</div>
-        <button class="buy" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">
-          Добавить в корзину
-        </button>
+      <img class="product-image"
+        src="${escapeHTML(p.image_url||"")}"
+        alt="${escapeHTML(p.name)}"
+        onerror="this.style.visibility='hidden'">
+      <div class="product-info">
+        <div class="product-category">${escapeHTML(p.category||"")}</div>
+        <div class="product-name">${escapeHTML(p.name)}</div>
+        <div class="product-price">${money(p.price)}</div>
+        <button class="add" data-add="${Number(p.id)}">${t("add")}</button>
       </div>
     </article>
   `).join("");
 
-  if(!filtered.length){
-    document.getElementById("products").innerHTML="<p>Товары не найдены.</p>";
-  }
+  box.querySelectorAll("[data-add]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      addToCart(Number(button.dataset.add));
+    });
+  });
 }
 
-function addToCart(id){
-  const product=products.find(p=>String(p.id)===String(id));
+document.getElementById("searchInput").addEventListener("input",renderProducts);
+
+function addToCart(id) {
+  const product=allProducts.find(p=>Number(p.id)===id);
   if(!product)return;
 
-  const item=cart.find(x=>String(x.id)===String(id));
-  if(item)item.quantity++;
-  else cart.push({...product,quantity:1});
-
-  updateCart();
+  if(!cart[id])cart[id]={product:product,quantity:0};
+  cart[id].quantity++;
+  renderCart();
 }
 
-function updateCart(){
-  const count=cart.reduce((s,p)=>s+p.quantity,0);
-  const total=cart.reduce((s,p)=>s+Number(p.price)*p.quantity,0);
+function changeQty(id,delta) {
+  if(!cart[id])return;
+  cart[id].quantity+=delta;
+  if(cart[id].quantity<=0)delete cart[id];
+  renderCart();
+}
+
+function cartEntries() {
+  return Object.values(cart);
+}
+
+function cartTotal() {
+  return cartEntries().reduce((sum,item)=>
+    sum+Number(item.product.price)*item.quantity,0);
+}
+
+function renderCart() {
+  try {
+    localStorage.setItem("bek_store_cart",JSON.stringify(cart));
+  } catch {}
+
+  const entries=cartEntries();
+  const count=entries.reduce((sum,item)=>sum+item.quantity,0);
+
   document.getElementById("cartCount").textContent=count;
-  document.getElementById("cartTotal").textContent=money(total);
+  document.getElementById("cartTotal").textContent=t("total")+": "+money(cartTotal());
+
+  const box=document.getElementById("cartItems");
+
+  if(!entries.length) {
+    box.innerHTML=`<div class="status">${t("emptyCart")}</div>`;
+    document.getElementById("checkoutButton").style.display="none";
+    document.getElementById("checkoutForm").style.display="none";
+    return;
+  }
+
+  document.getElementById("checkoutButton").style.display="block";
+
+  box.innerHTML=entries.map(item=>`
+    <div class="cart-item">
+      <div>
+        <div class="cart-item-name">${escapeHTML(item.product.name)}</div>
+        <div class="cart-item-price">${money(item.product.price)}</div>
+      </div>
+      <div class="qty">
+        <button data-minus="${Number(item.product.id)}">−</button>
+        <b>${item.quantity}</b>
+        <button data-plus="${Number(item.product.id)}">+</button>
+      </div>
+    </div>
+  `).join("");
+
+  box.querySelectorAll("[data-minus]").forEach(button=>{
+    button.addEventListener("click",()=>changeQty(Number(button.dataset.minus),-1));
+  });
+  box.querySelectorAll("[data-plus]").forEach(button=>{
+    button.addEventListener("click",()=>changeQty(Number(button.dataset.plus),1));
+  });
 }
 
-function showCheckout(){
-  if(!cart.length){
-    alert("Сначала добавьте товары в корзину.");
-    return;
-  }
-  document.getElementById("checkout").style.display="block";
-  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
-}
-
-async function placeOrder(){
-  const name=document.getElementById("customerName").value.trim();
-  const phone=document.getElementById("customerPhone").value.trim();
-  const address=document.getElementById("customerAddress").value.trim();
-  const message=document.getElementById("orderMessage");
-
-  if(!name || !phone || !address){
-    message.textContent="Заполните все поля.";
-    return;
-  }
-
-  if(!cart.length){
-    message.textContent="Корзина пуста.";
-    return;
-  }
-
-  const total=cart.reduce((s,p)=>s+Number(p.price)*p.quantity,0);
-  message.textContent="Отправляем заказ...";
-
-  const {data:order,error:orderError}=await db
-    .from("orders")
-    .insert([{
-      customer_name:name,
-      phone:phone,
-      address:address,
-      total:total,
-      status:"new"
-    }])
-    .select("id")
-    .single();
-
-  if(orderError){
-    message.textContent="Ошибка заказа: "+orderError.message;
-    return;
-  }
-
-  const items=cart.map(p=>({
-    order_id:order.id,
-    product_id:p.id,
-    quantity:p.quantity,
-    price:p.price
-  }));
-
-  const {error:itemError}=await db.from("order_items").insert(items);
-
-  if(itemError){
-    message.textContent="Заказ создан, но товары заказа не сохранились: "+itemError.message;
-    return;
-  }
-
-  cart=[];
-  updateCart();
-  document.getElementById("customerName").value="";
-  document.getElementById("customerPhone").value="";
-  document.getElementById("customerAddress").value="";
-  message.textContent="Заказ успешно оформлен! Спасибо за покупку.";
-}
-
-if(window.Telegram && window.Telegram.WebApp){
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
-}
-
-loadProducts();
-</script>
-</body>
-</html>
+function openCar
