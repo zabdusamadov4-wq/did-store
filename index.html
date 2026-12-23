@@ -8,379 +8,258 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#071b16;--bg2:#0d2921;--panel:rgba(18,49,39,.88);
-  --panel2:#14382d;--gold:#e5c17b;--gold2:#f8e6b4;
-  --cream:#fff7e7;--muted:#b9c8bc;--line:rgba(229,193,123,.22);
-  --shadow:0 18px 45px rgba(0,0,0,.28);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;min-height:100vh;color:var(--cream);
- background:
- radial-gradient(ellipse at 15% 5%,rgba(42,116,82,.36),transparent 34%),
- radial-gradient(ellipse at 90% 25%,rgba(178,132,62,.13),transparent 30%),
- linear-gradient(145deg,#061610 0%,#0a211a 48%,#061711 100%);
- font-family:Inter,Arial,sans-serif;overflow-x:hidden
-}
-body:before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;
- background-image:radial-gradient(rgba(255,255,255,.6) .7px,transparent .7px);
- background-size:23px 23px
-}
-button{cursor:pointer;font:inherit}
-header{
- position:sticky;top:0;z-index:20;padding:13px 5%;
- display:flex;align-items:center;justify-content:space-between;gap:12px;
- background:rgba(5,22,16,.88);backdrop-filter:blur(18px);
- border-bottom:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.2)
-}
-.logo{font-size:22px;font-weight:950;letter-spacing:2px;color:#fff8e9;text-shadow:0 2px 18px #d7b46b55}
-.logo span{color:var(--gold)}
-.header-actions{display:flex;gap:8px;align-items:center}
-.lang,.header-cart{
- border:1px solid var(--line);border-radius:24px;padding:9px 13px;
- color:var(--gold2);background:linear-gradient(145deg,#183d30,#0b251c);
- box-shadow:inset 0 1px rgba(255,255,255,.09),0 5px 14px #0003
-}
-.hero{
- position:relative;isolation:isolate;overflow:hidden;
- width:92%;max-width:1180px;min-height:270px;margin:22px auto 24px;
- border:1px solid rgba(248,230,180,.34);border-radius:27px;padding:30px;
- display:flex;justify-content:center;flex-direction:column;
- background:
- radial-gradient(circle at 82% 20%,rgba(255,223,151,.3),transparent 20%),
- linear-gradient(115deg,rgba(9,45,32,.98),rgba(22,77,54,.94) 54%,rgba(94,67,34,.92));
- box-shadow:0 25px 60px #0007,inset 0 1px 0 #ffffff30
-}
-.hero:before{
- content:"";position:absolute;z-index:-1;width:260px;height:260px;right:5%;top:8%;
- border-radius:50%;background:radial-gradient(circle,#f5d99555 0%,#e4bd7040 25%,transparent 68%);
- filter:blur(3px)
-}
-.hero:after{
- content:"✦  ·  ✧      ·  ✦       ✧";position:absolute;right:7%;top:17%;
- color:#ffe8ae;font-size:22px;letter-spacing:12px;opacity:.8;
- text-shadow:0 0 16px #ffdf91
-}
-.hero-copy{position:relative;z-index:2;max-width:610px}
-.hero h1{font-size:clamp(27px,5vw,43px);line-height:1.08;margin:0 0 12px;letter-spacing:-.7px;text-shadow:0 4px 18px #0005}
-.hero p{margin:0 0 22px;color:#e6eadc;font-size:15px;line-height:1.6}
-.hero button,.add,.profile-button{
- border:1px solid #f8e5b0;background:linear-gradient(135deg,#f5dfaa,#c99b54);
- color:#263323;border-radius:12px;padding:13px 18px;font-weight:850;
- box-shadow:0 8px 20px #0004,inset 0 1px #fff9
-}
-.hero button{width:max-content}
-.hero-ornament{position:absolute;right:8%;bottom:-12px;font-size:clamp(90px,19vw,175px);filter:drop-shadow(0 18px 15px #0008);transform:rotate(-5deg);opacity:.95}
-main{width:92%;max-width:1180px;margin:auto;padding-bottom:110px}
-.search{
- display:flex;gap:10px;align-items:center;padding:0 15px;margin:18px 0 25px;
- background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:15px;
- box-shadow:inset 0 2px 9px #0003,0 8px 20px #0002
-}
-.search input{width:100%;border:0;outline:0;padding:15px 0;background:transparent;color:var(--cream);font-size:15px}
-.search input::placeholder{color:#b8c7bb}
-h2{font-size:20px;margin:25px 0 14px;color:var(--gold2);letter-spacing:.2px}
-.categories{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin}
-.cat{
- white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:10px 16px;
- color:#e9e6d9;background:linear-gradient(145deg,#14372b,#0b241b);
- box-shadow:0 5px 13px #0003,inset 0 1px #ffffff12
-}
-.cat.active{color:#253326;background:linear-gradient(135deg,#f5dfaa,#c99b54);border-color:#f4d99b}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.product{
- position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;
- background:linear-gradient(150deg,rgba(25,62,48,.96),rgba(9,32,24,.98));
- box-shadow:0 13px 28px #0004,inset 0 1px #ffffff12;
- transition:transform .2s ease,box-shadow .2s ease
-}
-.product:active{transform:scale(.985)}
-.product img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#17372b}
-.product-info{padding:12px}
-.product-name{font-size:14px;font-weight:750;min-height:36px;line-height:1.35;color:#fff8e9}
-.product-category{font-size:11px;color:#bdcbbd;margin:7px 0}
-.price{font-weight:900;font-size:16px;margin:9px 0 12px;color:var(--gold2)}
-.add{width:100%;padding:11px 5px;font-size:13px;border-radius:10px}
-.empty{grid-column:1/-1;text-align:center;padding:38px 10px;color:var(--muted)}
-.status{text-align:center;color:var(--muted);padding:22px}
-.bottom{
- position:fixed;bottom:0;left:0;width:100%;z-index:25;
- display:flex;justify-content:space-around;gap:4px;
- padding:10px 5px calc(10px + env(safe-area-inset-bottom));
- background:rgba(5,22,16,.94);backdrop-filter:blur(18px);
- border-top:1px solid var(--line);box-shadow:0 -9px 25px #0004
-}
-.bottom button{background:none;border:0;color:#b8c7bb;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}
-.bottom strong{font-size:21px;color:var(--gold2);font-weight:500}
-.drawer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:40;justify-content:flex-end;backdrop-filter:blur(5px)}
-.drawer.open{display:flex}
-.drawer-content{
- width:100%;max-width:500px;height:86%;margin-top:auto;overflow:auto;padding:20px;
- border:1px solid var(--line);border-bottom:0;border-radius:25px 25px 0 0;
- background:linear-gradient(160deg,#123629,#071b15);box-shadow:0 -20px 60px #0008
-}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.drawer-head h2{margin:5px 0 18px}
-.close{border:1px solid var(--line);background:#1b4434;color:var(--gold2);border-radius:50%;width:36px;height:36px;font-size:22px}
-.cart-item{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);color:#fff8e9}
-.cart-item small{color:var(--gold2)}
-.qty{display:flex;align-items:center;gap:10px}
-.qty button{border:1px solid var(--line);background:#1b4434;color:var(--gold2);border-radius:8px;padding:5px 11px}
-.total{font-size:19px;font-weight:900;margin:20px 0;color:var(--gold2)}
-.profile-card{background:linear-gradient(145deg,#174331,#0b251b);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
-.avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f5dfaa,#a77a3d);color:#243324;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:15px;overflow:hidden;border:2px solid #f4d99b;box-shadow:0 6px 18px #0005}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.profile-name{font-size:19px;font-weight:850;margin-bottom:7px;color:#fff8e9}
-.profile-detail{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere;color:#e7eadf}
-.profile-note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px}
-.profile-button{width:100%;padding:13px;border:0;border-radius:11px;margin-top:18px}
-@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:310px;padding:42px}.hero-ornament{right:13%;bottom:-20px}}
-@media(max-width:390px){.hero{padding:23px;min-height:245px}.hero-ornament{right:3%;opacity:.55}.logo{font-size:19px}.header-actions{gap:5px}.lang,.header-cart{padding:8px 10px}}
-@media(prefers-reduced-motion:no-preference){.hero-ornament{animation:float 5s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(-2deg)}}}
+:root{--bg:#071b16;--bg2:#0d2921;--panel:rgba(18,49,39,.92);--gold:#e5c17b;--gold2:#f8e6b4;--cream:#fff7e7;--muted:#b9c8bc;--line:rgba(229,193,123,.22);--shadow:0 18px 45px rgba(0,0,0,.28)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--cream);background:radial-gradient(ellipse at 15% 5%,rgba(42,116,82,.36),transparent 34%),radial-gradient(ellipse at 90% 25%,rgba(178,132,62,.13),transparent 30%),linear-gradient(145deg,#061610 0%,#0a211a 48%,#061711 100%);font-family:Inter,Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background-image:radial-gradient(rgba(255,255,255,.6) .7px,transparent .7px);background-size:23px 23px}
+button{cursor:pointer;font:inherit}header{position:sticky;top:0;z-index:20;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(5,22,16,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.logo{font-size:22px;font-weight:950;letter-spacing:2px;color:#fff8e9;text-shadow:0 2px 18px #d7b46b55}.logo span{color:var(--gold)}.header-actions{display:flex;gap:8px;align-items:center}
+.lang,.header-cart{border:1px solid var(--line);border-radius:24px;padding:9px 13px;color:var(--gold2);background:linear-gradient(145deg,#183d30,#0b251c);box-shadow:inset 0 1px rgba(255,255,255,.09),0 5px 14px #0003}
+.hero{position:relative;isolation:isolate;overflow:hidden;width:92%;max-width:1180px;min-height:270px;margin:22px auto 24px;border:1px solid rgba(248,230,180,.34);border-radius:27px;padding:30px;display:flex;justify-content:center;flex-direction:column;background:radial-gradient(circle at 82% 20%,rgba(255,223,151,.3),transparent 20%),linear-gradient(115deg,rgba(9,45,32,.98),rgba(22,77,54,.94) 54%,rgba(94,67,34,.92));box-shadow:0 25px 60px #0007,inset 0 1px 0 #ffffff30}
+.hero:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:5%;top:8%;border-radius:50%;background:radial-gradient(circle,#f5d99555 0%,#e4bd7040 25%,transparent 68%);filter:blur(3px)}
+.hero:after{content:"✦  ·  ✧      ·  ✦       ✧";position:absolute;right:7%;top:17%;color:#ffe8ae;font-size:22px;letter-spacing:12px;opacity:.8;text-shadow:0 0 16px #ffdf91}
+.hero-copy{position:relative;z-index:2;max-width:610px}.hero h1{font-size:clamp(27px,5vw,43px);line-height:1.08;margin:0 0 12px;letter-spacing:-.7px;text-shadow:0 4px 18px #0005}.hero p{margin:0 0 22px;color:#e6eadc;font-size:15px;line-height:1.6}
+.hero button,.add,.profile-button{border:1px solid #f8e5b0;background:linear-gradient(135deg,#f5dfaa,#c99b54);color:#263323;border-radius:12px;padding:13px 18px;font-weight:850;box-shadow:0 8px 20px #0004,inset 0 1px #fff9}.hero button{width:max-content}.hero-ornament{position:absolute;right:8%;bottom:-12px;font-size:clamp(90px,19vw,175px);filter:drop-shadow(0 18px 15px #0008);transform:rotate(-5deg);opacity:.95}
+main{width:92%;max-width:1180px;margin:auto;padding-bottom:110px}.search{display:flex;gap:10px;align-items:center;padding:0 15px;margin:18px 0 25px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:15px;box-shadow:inset 0 2px 9px #0003,0 8px 20px #0002}
+.search input{width:100%;border:0;outline:0;padding:15px 0;background:transparent;color:var(--cream);font-size:15px}.search input::placeholder{color:#b8c7bb}h2{font-size:20px;margin:25px 0 14px;color:var(--gold2);letter-spacing:.2px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin}.cat{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:10px 16px;color:#e9e6d9;background:linear-gradient(145deg,#14372b,#0b241b);box-shadow:0 5px 13px #0003,inset 0 1px #ffffff12}.cat.active{color:#253326;background:linear-gradient(135deg,#f5dfaa,#c99b54);border-color:#f4d99b}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.product{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,rgba(25,62,48,.96),rgba(9,32,24,.98));box-shadow:0 13px 28px #0004,inset 0 1px #ffffff12;transition:transform .2s ease,box-shadow .2s ease}.product:active{transform:scale(.985)}
+.product img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#17372b}.product-info{padding:12px}.product-name{font-size:14px;font-weight:750;min-height:36px;line-height:1.35;color:#fff8e9}.product-category{font-size:11px;color:#bdcbbd;margin:7px 0}.price{font-weight:900;font-size:16px;margin:9px 0 12px;color:var(--gold2)}.add{width:100%;padding:11px 5px;font-size:13px;border-radius:10px}.empty{grid-column:1/-1;text-align:center;padding:38px 10px;color:var(--muted)}.status{text-align:center;color:var(--muted);padding:22px}
+.bottom{position:fixed;bottom:0;left:0;width:100%;z-index:25;display:flex;justify-content:space-around;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:rgba(5,22,16,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);box-shadow:0 -9px 25px #0004}.bottom button{background:none;border:0;color:#b8c7bb;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}.bottom strong{font-size:21px;color:var(--gold2);font-weight:500}
+.drawer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:40;justify-content:flex-end;backdrop-filter:blur(5px)}.drawer.open{display:flex}.drawer-content{width:100%;max-width:500px;height:86%;margin-top:auto;overflow:auto;padding:20px;border:1px solid var(--line);border-bottom:0;border-radius:25px 25px 0 0;background:linear-gradient(160deg,#123629,#071b15);box-shadow:0 -20px 60px #0008}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.drawer-head h2{margin:5px 0 18px}.close{border:1px solid var(--line);background:#1b4434;color:var(--gold2);border-radius:50%;width:36px;height:36px;font-size:22px}.cart-item{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);color:#fff8e9}.cart-item small{color:var(--gold2)}.qty{display:flex;align-items:center;gap:10px}.qty button{border:1px solid var(--line);background:#1b4434;color:var(--gold2);border-radius:8px;padding:5px 11px}.total{font-size:19px;font-weight:900;margin:20px 0;color:var(--gold2)}
+.profile-card{background:linear-gradient(145deg,#174331,#0b251b);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}.avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f5dfaa,#a77a3d);color:#243324;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:15px;overflow:hidden;border:2px solid #f4d99b;box-shadow:0 6px 18px #0005}.avatar img{width:100%;height:100%;object-fit:cover}.profile-name{font-size:19px;font-weight:850;margin-bottom:7px;color:#fff8e9}.profile-detail{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere;color:#e7eadf}.profile-note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px}.profile-button{width:100%;padding:13px;border:0;border-radius:11px;margin-top:18px}
+@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:310px;padding:42px}.hero-ornament{right:13%;bottom:-20px}}@media(max-width:390px){.hero{padding:23px;min-height:245px}.hero-ornament{right:3%;opacity:.55}.logo{font-size:19px}.header-actions{gap:5px}.lang,.header-cart{padding:8px 10px}}@media(prefers-reduced-motion:no-preference){.hero-ornament{animation:float 5s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(-2deg)}}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">BEK <span>STORE</span></div>
-  <div class="header-actions">
-    <button class="lang" id="langBtn">UZ</button>
-    <button class="header-cart" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
-  </div>
+ <div class="logo">BEK <span>STORE</span></div>
+ <div class="header-actions"><button class="lang" id="langBtn" type="button">UZ</button><button class="header-cart" type="button" onclick="openCart()">🛒 <span id="cartCount">0</span></button></div>
 </header>
-
-<section class="hero">
-  <div class="hero-copy">
-    <h1 id="heroTitle">Покупки со всего мира</h1>
-    <p id="heroText">Китай · Турция · США — теперь в одном месте</p>
-    <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" id="heroButton">Смотреть товары</button>
-  </div>
-  <div class="hero-ornament" aria-hidden="true">🎄</div>
-</section>
-
+<section class="hero"><div class="hero-copy"><h1 id="heroTitle">Покупки со всего мира</h1><p id="heroText">Китай · Турция · США — теперь в одном месте</p><button type="button" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" id="heroButton">Смотреть товары</button></div><div class="hero-ornament" aria-hidden="true">🎄</div></section>
 <main>
-  <div class="search">🔎 <input id="searchInput" placeholder="Найти товар..."></div>
-  <h2 id="categoryTitle">Категории</h2>
-  <div class="categories" id="categories"></div>
-  <h2 id="catalog">Популярные товары</h2>
-  <div class="products" id="products"><div class="status">Загружаем товары...</div></div>
+ <div class="search">🔎 <input id="searchInput" type="search" placeholder="Найти товар..." autocomplete="off"></div>
+ <h2 id="categoryTitle">Категории</h2><div class="categories" id="categories"></div>
+ <h2 id="catalog">Популярные товары</h2><div class="products" id="products"><div class="status">Загружаем товары...</div></div>
 </main>
-
 <nav class="bottom">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome">Главная</span></button>
-  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"><strong>▦</strong><span id="navCatalog">Каталог</span></button>
-  <button onclick="openCart()"><strong>🛒</strong><span id="navCart">Корзина</span></button>
-  <button onclick="openProfile()"><strong>♙</strong><span id="navProfile">Профиль</span></button>
+ <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome">Главная</span></button>
+ <button type="button" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"><strong>▦</strong><span id="navCatalog">Каталог</span></button>
+ <button type="button" onclick="openCart()"><strong>🛒</strong><span id="navCart">Корзина</span></button>
+ <button type="button" onclick="openProfile()"><strong>♙</strong><span id="navProfile">Профиль</span></button>
 </nav>
-
-<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()">
-  <div class="drawer-content">
-    <div class="drawer-head"><h2 id="cartTitle">Моя корзина</h2><button class="close" onclick="closeCart()">×</button></div>
-    <div id="cartItems"></div>
-    <div class="total" id="cartTotal">Итого: 0 so‘m</div>
-    <p class="status" id="checkoutInfo">Оформление заказа скоро появится.</p>
-  </div>
-</div>
-
-<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeProfile()">
-  <div class="drawer-content">
-    <div class="drawer-head"><h2 id="profileTitle">Мой профиль</h2><button class="close" onclick="closeProfile()">×</button></div>
-    <div id="profileContent"></div>
-  </div>
-</div>
-
+<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeCart()"><div class="drawer-content"><div class="drawer-head"><h2 id="cartTitle">Моя корзина</h2><button class="close" type="button" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total" id="cartTotal">Итого: 0 so‘m</div><p class="status" id="checkoutInfo">Оформление заказа скоро появится.</p></div></div>
+<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeProfile()"><div class="drawer-content"><div class="drawer-head"><h2 id="profileTitle">Мой профиль</h2><button class="close" type="button" onclick="closeProfile()">×</button></div><div id="profileContent"></div></div></div>
 <script>
+"use strict";
+
+/* Настройки Supabase: используются те же URL и publishable key из исходного проекта. */
 const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let db = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } else {
+    console.error("Supabase library did not load.");
+  }
+} catch (error) {
+  console.error("Supabase initialization failed:", error);
+}
 
-const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (error) { console.warn("Telegram WebApp setup:", error); }
+}
 
 let allProducts = [];
 let cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
+try {
+  const saved = JSON.parse(localStorage.getItem("bek_store_cart") || localStorage.getItem("cart") || "{}");
+  if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+    Object.keys(saved).forEach(key => {
+      const item = saved[key];
+      if (item && item.product && Number(item.quantity) > 0) {
+        cart[key] = { product: item.product, quantity: Math.floor(Number(item.quantity)) };
+      }
+    });
+  }
+} catch (error) { console.warn("Cart restore failed:", error); }
 let activeCategory = "all";
 let lang = "ru";
 let isAdmin = false;
 
-async function checkAdmin() {
-  if (!tg || !tg.initData) { console.log("Telegram authorization unavailable"); return false; }
-  try {
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/bright-responder`, {
-      method:"POST",
-      headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-      body:JSON.stringify({action:"verify_admin",initData:tg.initData})
-    });
-    const result = await response.json();
-    isAdmin = response.ok && result.authorized === true;
-    console.log("Admin status:",isAdmin);
-    return isAdmin;
-  } catch(error) { console.error("Admin check failed:",error); isAdmin=false; return false; }
-}
-
 const translations = {
- ru:{
-  heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · США — теперь в одном месте",
-  heroButton:"Смотреть товары",search:"Найти товар...",categories:"Категории",
-  popular:"Популярные товары",all:"Все товары",add:"В корзину",
-  home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
-  cartTitle:"Моя корзина",total:"Итого",empty:"Товаров пока нет",emptyCart:"Корзина пуста",
-  loading:"Загружаем товары...",error:"Не удалось загрузить товары. Попробуй обновить страницу.",
-  checkout:"Оформление заказа скоро появится.",noResults:"Товары не найдены",
-  profileTitle:"Мой профиль",notTelegram:"Открой магазин через Telegram, чтобы увидеть данные своего аккаунта.",
-  noName:"Пользователь Telegram",username:"Имя пользователя",telegramId:"Telegram ID",
-  phone:"Номер телефона",phoneInfo:"Номер телефона пока не подключён.",orders:"История заказов",
-  ordersInfo:"История заказов появится после подключения оформления заказов.",close:"Закрыть"
+ ru: {
+  heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · США — теперь в одном месте",heroButton:"Смотреть товары",
+  search:"Найти товар...",categories:"Категории",popular:"Популярные товары",all:"Все товары",add:"В корзину",
+  home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",cartTitle:"Моя корзина",total:"Итого",
+  empty:"Товаров пока нет",emptyCart:"Корзина пуста",loading:"Загружаем товары...",
+  error:"Не удалось загрузить товары. Проверь подключение и обнови страницу.",checkout:"Оформление заказа скоро появится.",
+  noResults:"Товары не найдены",profileTitle:"Мой профиль",
+  notTelegram:"Открой магазин через Telegram, чтобы увидеть данные своего аккаунта.",
+  noName:"Пользователь Telegram",username:"Имя пользователя",telegramId:"Telegram ID",phone:"Номер телефона",
+  phoneInfo:"Номер телефона пока не подключён.",orders:"История заказов",
+  ordersInfo:"История заказов появится после подключения оформления заказов.",added:"Добавлено в корзину"
  },
- uz:{
-  heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",
-  heroButton:"Mahsulotlarni ko‘rish",search:"Mahsulot qidirish...",categories:"Kategoriyalar",
-  popular:"Mashhur mahsulotlar",all:"Barcha mahsulotlar",add:"Savatga",
-  home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",
-  cartTitle:"Mening savatim",total:"Jami",empty:"Hozircha mahsulotlar yo‘q",emptyCart:"Savat bo‘sh",
-  loading:"Mahsulotlar yuklanmoqda...",error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
-  checkout:"Buyurtma berish tez orada qo‘shiladi.",noResults:"Mahsulot topilmadi",
-  profileTitle:"Mening profilim",notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
-  noName:"Telegram foydalanuvchisi",username:"Foydalanuvchi nomi",telegramId:"Telegram ID",
-  phone:"Telefon raqami",phoneInfo:"Telefon raqami hali ulanmagan.",orders:"Buyurtmalar tarixi",
-  ordersInfo:"Buyurtmalar tarixi buyurtma berish tizimi ulangandan keyin ko‘rinadi.",close:"Yopish"
+ uz: {
+  heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",heroButton:"Mahsulotlarni ko‘rish",
+  search:"Mahsulot qidirish...",categories:"Kategoriyalar",popular:"Mashhur mahsulotlar",all:"Barcha mahsulotlar",add:"Savatga",
+  home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",cartTitle:"Mening savatim",total:"Jami",
+  empty:"Hozircha mahsulotlar yo‘q",emptyCart:"Savat bo‘sh",loading:"Mahsulotlar yuklanmoqda...",
+  error:"Mahsulotlarni yuklab bo‘lmadi. Internetni tekshirib, sahifani yangilang.",checkout:"Buyurtma berish tez orada qo‘shiladi.",
+  noResults:"Mahsulot topilmadi",profileTitle:"Mening profilim",
+  notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
+  noName:"Telegram foydalanuvchisi",username:"Foydalanuvchi nomi",telegramId:"Telegram ID",phone:"Telefon raqami",
+  phoneInfo:"Telefon raqami hali ulanmagan.",orders:"Buyurtmalar tarixi",
+  ordersInfo:"Buyurtmalar tarixi buyurtma berish tizimi ulangandan keyin ko‘rinadi.",added:"Savatga qo‘shildi"
  }
 };
 
-function money(value){return new Intl.NumberFormat("uz-UZ").format(Number(value)||0)+" so‘m";}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function money(value) {
+  return new Intl.NumberFormat("uz-UZ").format(Number(value) || 0) + " so‘m";
 }
-
-function applyLanguage(){
- const t=translations[lang];
- document.documentElement.lang=lang;
- document.getElementById("langBtn").textContent=lang==="ru"?"UZ":"RU";
- document.getElementById("heroTitle").textContent=t.heroTitle;
- document.getElementById("heroText").textContent=t.heroText;
- document.getElementById("heroButton").textContent=t.heroButton;
- document.getElementById("searchInput").placeholder=t.search;
- document.getElementById("categoryTitle").textContent=t.categories;
- document.getElementById("catalog").textContent=t.popular;
- document.getElementById("navHome").textContent=t.home;
- document.getElementById("navCatalog").textContent=t.catalog;
- document.getElementById("navCart").textContent=t.cart;
- document.getElementById("navProfile").textContent=t.profile;
- document.getElementById("cartTitle").textContent=t.cartTitle;
- document.getElementById("checkoutInfo").textContent=t.checkout;
- document.getElementById("profileTitle").textContent=t.profileTitle;
- renderCategories();renderProducts();renderCart();
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function el(id) { return document.getElementById(id); }
 
-document.getElementById("langBtn").addEventListener("click",()=>{
- lang=lang==="ru"?"uz":"ru";applyLanguage();
+function applyLanguage() {
+  const t = translations[lang];
+  document.documentElement.lang = lang;
+  el("langBtn").textContent = lang === "ru" ? "UZ" : "RU";
+  el("heroTitle").textContent = t.heroTitle;
+  el("heroText").textContent = t.heroText;
+  el("heroButton").textContent = t.heroButton;
+  el("searchInput").placeholder = t.search;
+  el("categoryTitle").textContent = t.categories;
+  el("catalog").textContent = t.popular;
+  el("navHome").textContent = t.home;
+  el("navCatalog").textContent = t.catalog;
+  el("navCart").textContent = t.cart;
+  el("navProfile").textContent = t.profile;
+  el("cartTitle").textContent = t.cartTitle;
+  el("checkoutInfo").textContent = t.checkout;
+  el("profileTitle").textContent = t.profileTitle;
+  renderCategories();
+  renderProducts();
+  renderCart();
+}
+el("langBtn").addEventListener("click", () => {
+  lang = lang === "ru" ? "uz" : "ru";
+  applyLanguage();
 });
 
-function renderCategories(){
- const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
- const t=translations[lang];
- let html=`<button class="cat ${activeCategory==="all"?"active":""}" data-cat="all" onclick="chooseCategory(this.dataset.cat)">${t.all}</button>`;
- names.forEach(name=>{
-  html+=`<button class="cat ${activeCategory===name?"active":""}" data-cat="${escapeHTML(name)}" onclick="chooseCategory(this.dataset.cat)">${escapeHTML(name)}</button>`;
- });
- document.getElementById("categories").innerHTML=html;
+function renderCategories() {
+  const names = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+  const t = translations[lang];
+  let html = `<button type="button" class="cat ${activeCategory === "all" ? "active" : ""}" data-cat="all">${t.all}</button>`;
+  names.forEach(name => {
+    html += `<button type="button" class="cat ${activeCategory === name ? "active" : ""}" data-cat="${escapeHTML(name)}">${escapeHTML(name)}</button>`;
+  });
+  el("categories").innerHTML = html;
+  el("categories").querySelectorAll("[data-cat]").forEach(button => {
+    button.addEventListener("click", () => chooseCategory(button.dataset.cat));
+  });
 }
-function chooseCategory(name){activeCategory=name;renderCategories();renderProducts();}
-
-function renderProducts(){
- const box=document.getElementById("products");
- const search=document.getElementById("searchInput").value.toLowerCase().trim();
- const t=translations[lang];
- const list=allProducts.filter(p=>{
-  const matchesCategory=activeCategory==="all"||p.category===activeCategory;
-  const matchesSearch=String(p.name||"").toLowerCase().includes(search)||String(p.category||"").toLowerCase().includes(search);
-  return matchesCategory&&matchesSearch;
- });
- if(!list.length){box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;return;}
- box.innerHTML=list.map(p=>{
-  const image=p.image_url||"";
-  return `<article class="product">
-   <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">
-   <div class="product-info">
-    <div class="product-name">${escapeHTML(p.name)}</div>
-    <div class="product-category">${escapeHTML(p.category||"")}</div>
-    <div class="price">${money(p.price)}</div>
-    <button class="add" onclick="addToCart(${Number(p.id)})">${t.add}</button>
-   </div>
-  </article>`;
- }).join("");
-}
-document.getElementById("searchInput").addEventListener("input",renderProducts);
-
-async function loadProducts(){
- const box=document.getElementById("products");
- box.innerHTML=`<div class="status">${translations[lang].loading}</div>`;
- const {data,error}=await db.from("products")
-  .select("id,name,description,price,category,image_url,in_stock,created_at")
-  .order("created_at",{ascending:false});
- if(error){console.error(error);box.innerHTML=`<div class="empty">${translations[lang].error}</div>`;return;}
- allProducts=(data||[]).filter(p=>p.in_stock!==false);
- renderCategories();renderProducts();
+function chooseCategory(name) {
+  activeCategory = name;
+  renderCategories();
+  renderProducts();
 }
 
-function addToCart(id){
- const product=allProducts.find(p=>Number(p.id)===Number(id));
- if(!product)return;
- if(!cart[id])cart[id]={product,quantity:0};
- cart[id].quantity++;renderCart();
+function renderProducts() {
+  const box = el("products");
+  const search = el("searchInput").value.toLowerCase().trim();
+  const t = translations[lang];
+  const list = allProducts.filter(p => {
+    const matchesCategory = activeCategory === "all" || p.category === activeCategory;
+    const matchesSearch = String(p.name || "").toLowerCase().includes(search) ||
+      String(p.category || "").toLowerCase().includes(search);
+    return matchesCategory && matchesSearch;
+  });
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">${allProducts.length ? t.noResults : t.empty}</div>`;
+    return;
+  }
+  box.innerHTML = list.map(p => {
+    const image = p.image_url || "";
+    return `<article class="product">
+      ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">` : `<div class="product-img-placeholder" style="aspect-ratio:1;background:#17372b"></div>`}
+      <div class="product-info">
+       <div class="product-name">${escapeHTML(p.name)}</div>
+       <div class="product-category">${escapeHTML(p.category || "")}</div>
+       <div class="price">${money(p.price)}</div>
+       <button type="button" class="add" data-add="${Number(p.id)}">${t.add}</button>
+      </div></article>`;
+  }).join("");
+  box.querySelectorAll("[data-add]").forEach(button => {
+    button.addEventListener("click", () => addToCart(Number(button.dataset.add)));
+  });
 }
-function changeQty(id,delta){
- if(!cart[id])return;
- cart[id].quantity+=delta;
- if(cart[id].quantity<=0)delete cart[id];
- renderCart();
-}
-function renderCart(){
- try{localStorage.setItem("cart",JSON.stringify(cart));}catch{}
- const entries=Object.values(cart);
- const count=entries.reduce((sum,item)=>sum+item.quantity,0);
- const total=entries.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
- document.getElementById("cartCount").textContent=count;
- document.getElementById("cartTotal").textContent=translations[lang].total+": "+money(total);
- const box=document.getElementById("cartItems");
- if(!entries.length){box.innerHTML=`<div class="status">${translations[lang].emptyCart}</div>`;return;}
- box.innerHTML=entries.map(item=>`
-  <div class="cart-item">
-   <div><b>${escapeHTML(item.product.name)}</b><br><small>${money(item.product.price)}</small></div>
-   <div class="qty">
-    <button onclick="changeQty(${Number(item.product.id)},-1)">−</button>
-    ${item.quantity}
-    <button onclick="changeQty(${Number(item.product.id)},1)">+</button>
-   </div>
-  </div>`).join("");
-}
-function openCart(){document.getElementById("cartDrawer").classList.add("open");}
-function closeCart(){document.getElementById("cartDrawer").classList.remove("open");}
+el("searchInput").addEventListener("input", renderProducts);
 
-function openProfile(){
- const box=document.getElementById("profileContent");
- const t=translations[lang];
- const user=tg?.initDataUnsafe?.user;
- if(!user){
-  box.innerHTML=`<div class="profile-card"><div class="avatar">♙</div><div class="profile-name">${t.notTelegram}</div></div>`;
- }else{
-  const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ")||t.noName;
-  const username=user.username?"@"+user.username:"—";
-  const photo=user.photo_url?`<img src="${escapeHTML(user.photo_url)}" alt="">`:"♙";
-  box.innerHTML=`<div class="profile-card">
-   <div class="avatar">${photo}</div>
-   <div class="profile-name">${escapeHTML(fullName)}</div>
-   <div class="profile-detail"><b>${t.username}:</b> ${escapeHTML(username)}</div>
-   <div class="profile-detail"><b>${t.telegramId}:</b> ${escapeHTML(user.id)}</div>
-   <div class="profile-detail"><b>${t.phone}:</b> ${t.phoneInfo}</div>
-   <div class="profile-detail"><b>${t.orders}:</b> ${t.ordersInfo}</div>
-  </div>`;
- }
- document.getElementById("profileDrawer").classList.add("open");
+async function loadProducts() {
+  const box = el("products");
+  if (!db) {
+    box.innerHTML = `<div class="empty">${translations[lang].error}</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="status">${translations[lang].loading}</div>`;
+  try {
+    const { data, error } = await db.from("products")
+      .select("id,name,description,price,category,image_url,in_stock,created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    allProducts = (data || []).filter(p => p.in_stock !== false);
+    renderCategories();
+    renderProducts();
+  } catch (error) {
+    console.error("Product loading failed:", error);
+    box.innerHTML = `<div class="empty">${translations[lang].error}</div>`;
+  }
 }
-function closeProfile(){document.getElementById("profileDrawer").classList.remove("open");}
 
-appl
+function addToCart(id) {
+  const product = allProducts.find(p => Number(p.id) === Number(id));
+  if (!product) return;
+  const key = String(id);
+  if (!cart[key]) cart[key] = { product, quantity: 0 };
+  cart[key].product = product;
+  cart[key].quantity += 1;
+  renderCart();
+  if (tg && tg.HapticFeedback) {
+    try { tg.HapticFeedback.impactOccurred("light"); } catch (_) {}
+  }
+}
+function changeQty(id, delta) {
+  const key = String(id);
+  if (!cart[key]) return;
+  cart[key].quantity += delta;
+  if (cart[key].quantity <= 0) delete cart[key];
+  renderCart();
+}
+function renderCart() {
+  try {
+    localStorage.setItem("bek_store_cart", JSON.stringify(cart));
+    localStorage.setItem("cart", JSON.stringify(cart));
+  } catch (error) { console.warn("Cart save failed:", error); }
+  const entries = Object.values(cart).filter(item => item && item.product && Number(item.quantity) > 0);
+  const count = entries.reduce((sum, item) => sum + Number(item.quantity), 0);
+  const total = entries.reduce((sum, item) => sum + Number(item.product.price || 0) * Number(item.quantity), 0);
+  el("cartCount").textContent = count;
+  el("cartTotal").textContent = translations[lang].total + ": " + money(total);
+  const box = el("cartItems");
+  if (!entries.length) {
+    box.innerHTML = `<div class="status">${translations[lang].emptyCart}</div>`;
+    return;
+  }
+  box.innerHTML = entries.map(item => {
+    const id = Number(item.product.id);
+    return `<div class="cart-item">
+      <div><b>${escapeHTML(item.product.name)}</b><br><small>${money(item.product.price)}</small></div>
+      <div class="qty"><button type="button" data-minus="${id}" aria-label="Уменьшить">−</button><span>${Number(item.quantity)}</span><button type="button" data-plus="${id}" aria-label="Увеличить">+</button></div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-minus]").forEach(button => button.addEventListener("click", () => changeQty(Number(button.dataset.minus), -1)));
+  box.querySelectorAll("[
