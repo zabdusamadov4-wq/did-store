@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f2e9">
 <title>Bek Store</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -12,48 +11,46 @@
 :root{--bg:#f7f2e9;--card:#fffdf9;--brown:#49382b;--muted:#958473;--accent:#a77c54;--line:#e9dfd1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--brown);font-family:Arial,sans-serif}
-button{cursor:pointer;font:inherit}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea{font:inherit}
-header{background:var(--card);padding:17px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.logo{font-size:23px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--accent)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--card);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}.logo span{color:var(--accent)}
 .lang{border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:white;color:var(--brown)}
 .hero{margin:20px auto;width:92%;min-height:190px;border-radius:20px;padding:27px;color:white;background:linear-gradient(110deg,#68503c,#b99a78);display:flex;flex-direction:column;justify-content:center}
-.hero h1{font-size:29px;margin:0 0 10px}
-.hero p{margin:0 0 18px;color:#f3e9dd}
+.hero h1{font-size:29px;margin:0 0 10px}.hero p{margin:0 0 18px;color:#f3e9dd}
 .hero button{background:#fffaf3;color:var(--brown);border:0;border-radius:10px;padding:12px 17px;width:max-content;font-weight:bold}
 main{width:92%;margin:auto;padding-bottom:100px}
 .search{display:flex;gap:8px;background:white;border:1px solid var(--line);border-radius:13px;padding:0 13px;align-items:center;margin:20px 0}
 .search input{width:100%;border:0;outline:0;padding:15px 0;background:transparent;font-size:16px;color:var(--brown)}
 h2{font-size:20px;margin:24px 0 14px}
+.countries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.country{border:1px solid var(--line);border-radius:13px;padding:13px 5px;background:var(--card);color:var(--brown);font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:78px}
+.country .flag{font-size:25px}.country.active{border:2px solid var(--accent);background:#f1e5d7}
 .categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px}
 .cat{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:10px 16px;background:white;color:var(--brown)}
 .cat.active,.size.active{background:var(--brown);color:white}
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .product{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}
 .product img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee5d9}
-.product img,.product-name{cursor:pointer}
-.product-info{padding:11px}
+.product img,.product-name{cursor:pointer}.product-info{padding:11px}
 .product-name{font-size:14px;font-weight:600;min-height:35px;line-height:1.3}
 .product-category{font-size:11px;color:var(--muted);margin:6px 0}
 .price{font-weight:800;font-size:15px;margin:8px 0}
-.add{width:100%;border:0;border-radius:9px;padding:12px 8px;background:var(--brown);color:white;font-weight:bold;font-size:14px}
+.add{width:100%;border:0;border-radius:9px;padding:11px 5px;background:var(--brown);color:white;font-weight:bold;font-size:13px}
+.add:disabled{opacity:.5;cursor:not-allowed}
 .empty{grid-column:1/-1;text-align:center;padding:35px 10px;color:var(--muted)}
 .bottom{position:fixed;bottom:0;left:0;width:100%;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom));z-index:8}
 .bottom button{background:none;border:0;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .bottom strong{font-size:20px;color:var(--brown)}
 .drawer{display:none;position:fixed;inset:0;background:#0006;z-index:10;justify-content:center}
 .drawer.open{display:flex}
-.drawer-content{width:100%;max-width:480px;height:90%;background:var(--bg);border-radius:22px 22px 0 0;padding:20px;overflow:auto;margin-top:auto}
+.drawer-content{width:100%;max-width:480px;height:88%;background:var(--bg);border-radius:22px 22px 0 0;padding:20px;overflow:auto;margin-top:auto}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .close{border:0;background:white;border-radius:50%;min-width:35px;height:35px;font-size:20px}
 .cart-item{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
-.qty{display:flex;align-items:center;gap:10px}
-.qty button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 10px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 10px}
 .total{font-size:19px;font-weight:bold;margin:20px 0}
 .status{text-align:center;color:var(--muted);padding:20px}
-.profile-card,.order-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-top:15px}
+.profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px}
 .avatar{width:65px;height:65px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:15px;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile-name{font-size:20px;font-weight:bold;margin-bottom:7px}
@@ -62,25 +59,16 @@ h2{font-size:20px;margin:24px 0 14px}
 .detail-text{line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
 .size{min-width:48px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--brown)}
-.form-group{margin:14px 0}
-.form-group label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
-.form-group input,.form-group textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--brown);outline:none}
-.form-group textarea{min-height:75px;resize:vertical}
-.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
-.checkout-box{margin-top:20px;padding-top:10px;border-top:1px solid var(--line)}
-.checkout-message{font-size:13px;line-height:1.5;margin:12px 0;color:var(--muted)}
-.checkout-message.success{color:#267447}
-.checkout-message.error{color:#a33}
-.order-card h3{font-size:16px;margin:0 0 10px}
-.order-line{font-size:13px;line-height:1.5;padding:7px 0;border-top:1px solid var(--line)}
-.order-status{display:inline-block;background:#eee5d9;padding:6px 10px;border-radius:20px;font-size:12px;margin:5px 0}
-.order-total{font-weight:bold;margin-top:10px}
-.orders-heading{margin-top:25px}
-@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:240px}}
+.checkout-form{display:grid;gap:10px;margin-top:18px}
+.checkout-form input,.checkout-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:13px;color:var(--brown);outline-color:var(--accent)}
+.checkout-form textarea{min-height:75px;resize:vertical}
+.order-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0}
+.order-line{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+.notice{padding:12px;border-radius:10px;background:#f0e5d8;margin:12px 0;font-size:13px;line-height:1.45}
+@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:240px}.countries{grid-template-columns:repeat(3,minmax(0,150px))}}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">BEK <span>STORE</span></div>
   <div style="display:flex;gap:10px;align-items:center">
@@ -90,13 +78,14 @@ h2{font-size:20px;margin:24px 0 14px}
 </header>
 
 <section class="hero">
-  <h1 id="heroTitle"></h1>
-  <p id="heroText"></p>
+  <h1 id="heroTitle"></h1><p id="heroText"></p>
   <button id="heroButton" onclick="goCatalog()"></button>
 </section>
 
 <main>
-  <div class="search">🔎<input id="searchInput"></div>
+  <div class="search">🔎<input id="searchInput" autocomplete="off"></div>
+  <h2 id="countryTitle"></h2>
+  <div class="countries" id="countryCatalog"></div>
   <h2 id="categoryTitle"></h2>
   <div class="categories" id="categories"></div>
   <h2 id="catalog"></h2>
@@ -113,32 +102,15 @@ h2{font-size:20px;margin:24px 0 14px}
 <div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeDrawer(this.id)">
   <div class="drawer-content">
     <div class="drawer-head"><h2 id="cartTitle"></h2><button class="close" onclick="closeDrawer('cartDrawer')">×</button></div>
-    <div id="cartItems"></div>
-    <div class="total" id="cartTotal"></div>
-
-    <div class="checkout-box">
-      <h2 id="checkoutTitle"></h2>
-      <form id="checkoutForm">
-        <div class="form-group">
-          <label id="nameLabel" for="customerName"></label>
-          <input id="customerName" name="customer_name" required maxlength="100" autocomplete="name">
-        </div>
-        <div class="form-group">
-          <label id="phoneLabel" for="customerPhone"></label>
-          <input id="customerPhone" name="phone" required type="tel" maxlength="30" autocomplete="tel">
-        </div>
-        <div class="form-group">
-          <label id="addressLabel" for="customerAddress"></label>
-          <textarea id="customerAddress" name="address" required maxlength="500" autocomplete="street-address"></textarea>
-        </div>
-        <div class="form-group">
-          <label id="noteLabel" for="customerNote"></label>
-          <textarea id="customerNote" name="customer_note" maxlength="1000"></textarea>
-        </div>
-        <button class="add" id="submitOrder" type="submit"></button>
-      </form>
-      <div class="checkout-message" id="checkoutMessage" role="status"></div>
-    </div>
+    <div id="cartItems"></div><div class="total" id="cartTotal"></div>
+    <form class="checkout-form" id="checkoutForm">
+      <input id="customerName" required maxlength="100" autocomplete="name">
+      <input id="customerPhone" required type="tel" maxlength="30" autocomplete="tel">
+      <input id="customerAddress" required maxlength="250" autocomplete="street-address">
+      <textarea id="customerNote" maxlength="1000"></textarea>
+      <button class="add" id="checkoutButton" type="submit"></button>
+    </form>
+    <p class="status" id="checkoutInfo"></p>
   </div>
 </div>
 
@@ -153,8 +125,6 @@ h2{font-size:20px;margin:24px 0 14px}
   <div class="drawer-content">
     <div class="drawer-head"><h2 id="profileTitle"></h2><button class="close" onclick="closeDrawer('profileDrawer')">×</button></div>
     <div id="profileContent"></div>
-    <h2 class="orders-heading" id="ordersHeading"></h2>
-    <div id="myOrders"></div>
   </div>
 </div>
 
@@ -163,253 +133,184 @@ const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
 const ORDER_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/clever-endpoint`;
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const SIZES = ["S","M","L","XL","XXL"];
-let allProducts = [];
-let loadState = "loading";
-let cart = {};
+const COUNTRIES = [
+ {id:"all",flag:"🌍",ru:"Все страны",uz:"Barcha davlatlar"},
+ {id:"china",flag:"🇨🇳",ru:"Китай",uz:"Xitoy"},
+ {id:"usa",flag:"🇺🇸",ru:"США",uz:"AQSh"},
+ {id:"turkey",flag:"🇹🇷",ru:"Турция",uz:"Turkiya"}
+];
+let allProducts = [], loadState = "loading", cart = {};
 try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
-let activeCategory = "all";
-let lang = "ru";
-let isAdmin = false;
-let selectedSize = null;
-let openedId = null;
-let orderSubmitting = false;
+let activeCategory = "all", activeCountry = "all", lang = "ru";
+let isAdmin = false, selectedSize = null, openedId = null, orderBusy = false;
+const $ = id => document.getElementById(id);
+const money = v => new Intl.NumberFormat("uz-UZ").format(Number(v)||0) + " so‘m";
+const escapeHTML = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const findProduct = id => allProducts.find(p => String(p.id) === String(id));
+const availableSizes = p => SIZES.filter(s => Number(p.sizes?.[s]) > 0);
+const stockFor = (p,size) => size ? Number(p.sizes?.[size] || 0) : Infinity;
+const tr = key => translations[lang][key] || key;
 
 const translations = {
- ru: {
-  heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · США — теперь в одном месте",
-  heroButton:"Смотреть товары",search:"Найти товар...",categories:"Категории",
-  popular:"Популярные товары",all:"Все товары",add:"В корзину",color:"Цвет",size:"Размер",
-  chooseSize:"Выберите размер",added:"Добавлено в корзину",maxStock:"Больше нет в наличии",
-  noDescription:"Описания пока нет",home:"Главная",catalog:"Каталог",cart:"Корзина",
-  profile:"Профиль",cartTitle:"Моя корзина",total:"Итого",empty:"Товаров пока нет",
-  emptyCart:"Корзина пуста",loading:"Загружаем товары...",
-  error:"Не удалось загрузить товары. Попробуйте обновить страницу.",
-  checkoutTitle:"Оформление заказа",name:"Ваше имя",phone:"Номер телефона",
-  address:"Адрес доставки",note:"Комментарий к заказу (необязательно)",
-  submit:"Подтвердить заказ",sending:"Отправляем заказ...",
-  checkoutEmpty:"Добавьте товары в корзину, чтобы оформить заказ.",
-  notTelegramOrder:"Откройте магазин через Telegram, чтобы оформить заказ.",
-  orderSuccess:"Заказ успешно оформлен! Номер заказа: ",
-  orderError:"Не удалось оформить заказ. Попробуйте ещё раз.",
-  profileTitle:"Мой профиль",notTelegram:"Откройте магазин через Telegram, чтобы увидеть данные своего аккаунта.",
-  noName:"Пользователь Telegram",username:"Имя пользователя",telegramId:"Telegram ID",
-  orders:"Мои заказы",ordersLoading:"Загружаем ваши заказы...",
-  ordersEmpty:"У вас пока нет заказов.",ordersError:"Не удалось загрузить заказы.",
-  status:"Статус",orderDate:"Дата",orderNumber:"Заказ №",orderItems:"Состав заказа",
-  orderTotal:"Сумма",unknownProduct:"Товар",sizeLabel:"Размер",colorLabel:"Цвет",
-  statuses:{
-   new:"Новый",pending:"Ожидает обработки",processing:"В обработке",
-   confirmed:"Подтверждён",shipped:"Отправлен",delivered:"Доставлен",
-   completed:"Завершён",cancelled:"Отменён"
-  }
+ ru:{
+  heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · США — теперь в одном месте",heroButton:"Смотреть товары",
+  search:"Найти товар...",countryTitle:"Каталог стран",categories:"Категории",popular:"Популярные товары",
+  all:"Все товары",add:"В корзину",color:"Цвет",size:"Размер",chooseSize:"Выберите размер",added:"Добавлено в корзину",
+  maxStock:"Больше нет в наличии",noDescription:"Описания пока нет",home:"Главная",catalog:"Каталог",cart:"Корзина",
+  profile:"Профиль",cartTitle:"Моя корзина",total:"Итого",empty:"Товаров пока нет",emptyCart:"Корзина пуста",
+  loading:"Загружаем товары...",error:"Не удалось загрузить товары. Попробуйте обновить страницу.",
+  noResults:"Товары не найдены",profileTitle:"Мой профиль",notTelegram:"Откройте магазин через Telegram, чтобы увидеть данные своего аккаунта.",
+  noName:"Пользователь Telegram",username:"Имя пользователя",telegramId:"Telegram ID",phone:"Номер телефона",
+  namePlaceholder:"Ваше имя",phonePlaceholder:"Номер телефона",addressPlaceholder:"Адрес доставки",
+  notePlaceholder:"Комментарий к заказу (необязательно)",checkoutButton:"Оформить заказ",
+  checkoutTelegram:"Для оформления заказа откройте магазин через Telegram.",cartRequired:"Сначала добавьте товары в корзину.",
+  orderSending:"Отправляем заказ...",orderSuccess:"Заказ №",orderSuccessTail:" успешно оформлен!",
+  orderError:"Не удалось оформить заказ. Проверьте данные и попробуйте ещё раз.",
+  orders:"Мои заказы",ordersLoading:"Загружаем ваши заказы...",ordersEmpty:"У вас пока нет заказов.",
+  ordersError:"Не удалось загрузить историю заказов.",orderDate:"Дата",orderStatus:"Статус",
+  orderTotal:"Сумма",orderItems:"Товары",countryAll:"Все страны",countryChina:"Китай",countryUsa:"США",countryTurkey:"Турция"
  },
- uz: {
-  heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",
-  heroButton:"Mahsulotlarni ko‘rish",search:"Mahsulot qidirish...",categories:"Kategoriyalar",
-  popular:"Mashhur mahsulotlar",all:"Barcha mahsulotlar",add:"Savatga",color:"Rangi",size:"O‘lcham",
-  chooseSize:"O‘lchamni tanlang",added:"Savatga qo‘shildi",maxStock:"Omborda boshqa qolmadi",
-  noDescription:"Hozircha tavsif yo‘q",home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",
-  profile:"Profil",cartTitle:"Mening savatim",total:"Jami",empty:"Hozircha mahsulotlar yo‘q",
-  emptyCart:"Savat bo‘sh",loading:"Mahsulotlar yuklanmoqda...",
-  error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
-  checkoutTitle:"Buyurtma berish",name:"Ismingiz",phone:"Telefon raqami",
-  address:"Yetkazib berish manzili",note:"Buyurtma izohi (ixtiyoriy)",
-  submit:"Buyurtmani tasdiqlash",sending:"Buyurtma yuborilmoqda...",
-  checkoutEmpty:"Buyurtma berish uchun savatga mahsulot qo‘shing.",
-  notTelegramOrder:"Buyurtma berish uchun do‘konni Telegram orqali oching.",
-  orderSuccess:"Buyurtma muvaffaqiyatli yaratildi! Buyurtma raqami: ",
-  orderError:"Buyurtmani yuborib bo‘lmadi. Qayta urinib ko‘ring.",
-  profileTitle:"Mening profilim",notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
-  noName:"Telegram foydalanuvchisi",username:"Foydalanuvchi nomi",telegramId:"Telegram ID",
-  orders:"Mening buyurtmalarim",ordersLoading:"Buyurtmalaringiz yuklanmoqda...",
-  ordersEmpty:"Sizda hali buyurtmalar yo‘q.",ordersError:"Buyurtmalarni yuklab bo‘lmadi.",
-  status:"Holati",orderDate:"Sana",orderNumber:"Buyurtma №",orderItems:"Buyurtma tarkibi",
-  orderTotal:"Jami",unknownProduct:"Mahsulot",sizeLabel:"O‘lcham",colorLabel:"Rang",
-  statuses:{
-   new:"Yangi",pending:"Kutilmoqda",processing:"Jarayonda",
-   confirmed:"Tasdiqlangan",shipped:"Yuborilgan",delivered:"Yetkazildi",
-   completed:"Yakunlandi",cancelled:"Bekor qilindi"
-  }
+ uz:{
+  heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",heroButton:"Mahsulotlarni ko‘rish",
+  search:"Mahsulot qidirish...",countryTitle:"Davlatlar katalogi",categories:"Kategoriyalar",popular:"Mashhur mahsulotlar",
+  all:"Barcha mahsulotlar",add:"Savatga",color:"Rangi",size:"O‘lcham",chooseSize:"O‘lchamni tanlang",added:"Savatga qo‘shildi",
+  maxStock:"Omborda boshqa qolmadi",noDescription:"Hozircha tavsif yo‘q",home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",
+  profile:"Profil",cartTitle:"Mening savatim",total:"Jami",empty:"Hozircha mahsulotlar yo‘q",emptyCart:"Savat bo‘sh",
+  loading:"Mahsulotlar yuklanmoqda...",error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
+  noResults:"Mahsulot topilmadi",profileTitle:"Mening profilim",notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
+  noName:"Telegram foydalanuvchisi",username:"Foydalanuvchi nomi",telegramId:"Telegram ID",phone:"Telefon raqami",
+  namePlaceholder:"Ismingiz",phonePlaceholder:"Telefon raqami",addressPlaceholder:"Yetkazib berish manzili",
+  notePlaceholder:"Buyurtma uchun izoh (ixtiyoriy)",checkoutButton:"Buyurtma berish",
+  checkoutTelegram:"Buyurtma berish uchun do‘konni Telegram orqali oching.",cartRequired:"Avval savatga mahsulot qo‘shing.",
+  orderSending:"Buyurtma yuborilmoqda...",orderSuccess:"Buyurtma №",orderSuccessTail:" muvaffaqiyatli yuborildi!",
+  orderError:"Buyurtmani yuborib bo‘lmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring.",
+  orders:"Buyurtmalarim",ordersLoading:"Buyurtmalaringiz yuklanmoqda...",ordersEmpty:"Sizda hali buyurtmalar yo‘q.",
+  ordersError:"Buyurtmalar tarixini yuklab bo‘lmadi.",orderDate:"Sana",orderStatus:"Holati",
+  orderTotal:"Jami",orderItems:"Mahsulotlar",countryAll:"Barcha davlatlar",countryChina:"Xitoy",countryUsa:"AQSh",countryTurkey:"Turkiya"
  }
 };
 
-const $ = id => document.getElementById(id);
-const money = v => new Intl.NumberFormat("uz-UZ").format(Number(v)||0) + " so‘m";
-const escapeHTML = v => String(v ?? "").replace(/[&<>"']/g, c =>
- ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const findProduct = id => allProducts.find(p => String(p.id) === String(id));
-const availableSizes = p => SIZES.filter(s => Number(p.sizes?.[s]) > 0);
-const stockFor = (p, size) => size ? Number(p.sizes?.[size] || 0) : Infinity;
+function openDrawer(id){$(id).classList.add("open");}
+function closeDrawer(id){$(id).classList.remove("open");}
+function goCatalog(){$("countryTitle").scrollIntoView({behavior:"smooth",block:"start"});}
 
-function openDrawer(id) { $(id).classList.add("open"); }
-function closeDrawer(id) { $(id).classList.remove("open"); }
-function goCatalog() { $("catalog").scrollIntoView({behavior:"smooth"}); }
-
-async function checkAdmin() {
- if (!tg?.initData) return false;
- try {
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/bright-responder`, {
-   method:"POST",
-   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+async function checkAdmin(){
+ if(!tg?.initData)return false;
+ try{
+  const response=await fetch(`${SUPABASE_URL}/functions/v1/bright-responder`,{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
    body:JSON.stringify({action:"verify_admin",initData:tg.initData})
   });
-  const result = await response.json();
-  isAdmin = response.ok && result.authorized === true;
- } catch(error) {
-  console.error("Admin check failed:",error);
-  isAdmin = false;
- }
+  const result=await response.json();
+  isAdmin=response.ok&&result.authorized===true;
+ }catch(error){console.error("Admin check failed:",error);isAdmin=false;}
  return isAdmin;
 }
 
-function applyLanguage() {
- const t = translations[lang];
- document.documentElement.lang = lang;
- $("langBtn").textContent = lang === "ru" ? "UZ" : "RU";
- const texts = {
-  heroTitle:t.heroTitle,heroText:t.heroText,heroButton:t.heroButton,
-  categoryTitle:t.categories,catalog:t.popular,navHome:t.home,
-  navCatalog:t.catalog,navCart:t.cart,navProfile:t.profile,
-  cartTitle:t.cartTitle,checkoutTitle:t.checkoutTitle,
-  nameLabel:t.name,phoneLabel:t.phone,addressLabel:t.address,
-  noteLabel:t.note,submitOrder:t.submit,profileTitle:t.profileTitle,
-  ordersHeading:t.orders
- };
- for(const [id,value] of Object.entries(texts)) $(id).textContent=value;
- $("searchInput").placeholder=t.search;
- renderCategories();
- renderProducts();
- renderCart();
- renderProduct();
-}
-
-function renderCategories() {
- const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
- const button=(value,label)=>
-  `<button class="cat ${activeCategory===value?"active":""}" data-cat="${escapeHTML(value)}" onclick="chooseCategory(this.dataset.cat)">${escapeHTML(label)}</button>`;
- $("categories").innerHTML=button("all",translations[lang].all)+names.map(n=>button(n,n)).join("");
-}
-
-function chooseCategory(name) {
- activeCategory=name;
- renderCategories();
- renderProducts();
-}
-
-function renderProducts() {
- const box=$("products");
+function applyLanguage(){
  const t=translations[lang];
- if(loadState!=="ready") {
-  box.innerHTML=`<div class="empty">${loadState==="error"?t.error:t.loading}</div>`;
-  return;
- }
+ document.documentElement.lang=lang;
+ $("langBtn").textContent=lang==="ru"?"UZ":"RU";
+ const texts={heroTitle:t.heroTitle,heroText:t.heroText,heroButton:t.heroButton,countryTitle:t.countryTitle,
+  categoryTitle:t.categories,catalog:t.popular,navHome:t.home,navCatalog:t.catalog,navCart:t.cart,
+  navProfile:t.profile,cartTitle:t.cartTitle,profileTitle:t.profileTitle,checkoutButton:t.checkoutButton};
+ for(const [id,value] of Object.entries(texts))$(id).textContent=value;
+ $("searchInput").placeholder=t.search;
+ $("customerName").placeholder=t.namePlaceholder;
+ $("customerPhone").placeholder=t.phonePlaceholder;
+ $("customerAddress").placeholder=t.addressPlaceholder;
+ $("customerNote").placeholder=t.notePlaceholder;
+ renderCountryCatalog();renderCategories();renderProducts();renderCart();renderProduct();
+}
+function renderCountryCatalog(){
+ const labels={all:tr("countryAll"),china:tr("countryChina"),usa:tr("countryUsa"),turkey:tr("countryTurkey")};
+ $("countryCatalog").innerHTML=COUNTRIES.map(c=>
+  `<button class="country ${activeCountry===c.id?"active":""}" data-country="${c.id}" onclick="chooseCountry(this.dataset.country)">
+   <span class="flag">${c.flag}</span><span>${escapeHTML(labels[c.id])}</span></button>`).join("");
+}
+function chooseCountry(country){
+ activeCountry=COUNTRIES.some(c=>c.id===country)?country:"all";
+ renderCountryCatalog();renderProducts();
+ $("catalog").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderCategories(){
+ const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
+ const button=(value,label)=>`<button class="cat ${activeCategory===value?"active":""}" data-cat="${escapeHTML(value)}" onclick="chooseCategory(this.dataset.cat)">${escapeHTML(label)}</button>`;
+ $("categories").innerHTML=button("all",tr("all"))+names.map(n=>button(n,n)).join("");
+}
+function chooseCategory(name){activeCategory=name;renderCategories();renderProducts();}
+function renderProducts(){
+ const box=$("products"),t=translations[lang];
+ if(loadState!=="ready"){box.innerHTML=`<div class="empty">${loadState==="error"?t.error:t.loading}</div>`;return;}
  const search=$("searchInput").value.toLowerCase().trim();
  const list=allProducts.filter(p=>
+  (activeCountry==="all"||String(p.origin_country||"").toLowerCase()===activeCountry)&&
   (activeCategory==="all"||p.category===activeCategory)&&
-  `${p.name||""} ${p.category||""}`.toLowerCase().includes(search));
- if(!list.length) {
-  box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;
-  return;
- }
+  `${p.name||""} ${p.category||""} ${p.description||p.discription||""}`.toLowerCase().includes(search));
+ if(!list.length){box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;return;}
  box.innerHTML=list.map(p=>`
   <article class="product">
-   <img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" data-id="${escapeHTML(p.id)}"
+   <img src="${escapeHTML(p.image_url||"")}" alt="${escapeHTML(p.name)}" data-id="${escapeHTML(p.id)}"
     onclick="openProduct(this.dataset.id)" onerror="this.style.display='none'">
    <div class="product-info">
     <div class="product-name" data-id="${escapeHTML(p.id)}" onclick="openProduct(this.dataset.id)">${escapeHTML(p.name)}</div>
-    <div class="product-category">${escapeHTML(p.category)}</div>
+    <div class="product-category">${escapeHTML(p.category||"")}</div>
     <div class="price">${money(p.price)}</div>
     <button class="add" data-id="${escapeHTML(p.id)}" onclick="addToCart(this.dataset.id)">${t.add}</button>
    </div>
   </article>`).join("");
 }
-
-async function loadProducts() {
- try {
+async function loadProducts(){
+ try{
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-  if(error) throw error;
+  if(error)throw error;
   allProducts=(data||[]).filter(p=>p.in_stock!==false);
-  loadState="ready";
-  syncCart();
- } catch(error) {
-  console.error(error);
-  loadState="error";
- }
- renderCategories();
- renderProducts();
- renderCart();
+  loadState="ready";syncCart();
+ }catch(error){console.error(error);loadState="error";}
+ renderCountryCatalog();renderCategories();renderProducts();renderCart();
 }
-
-function syncCart() {
+function syncCart(){
  const clean={};
- for(const item of Object.values(cart)) {
-  const id=item.id??item.product?.id;
-  const p=findProduct(id);
-  if(!p) continue;
-  const size=item.size||null;
-  const quantity=Math.min(Number(item.quantity)||0,stockFor(p,size));
-  if(quantity>0) clean[size?id+"-"+size:String(id)]={id,size,quantity};
+ for(const item of Object.values(cart)){
+  const id=item.id??item.product?.id,p=findProduct(id);if(!p)continue;
+  const size=item.size||null,stock=stockFor(p,size);
+  const quantity=Math.min(Math.max(0,Number(item.quantity)||0),stock);
+  if(quantity>0)clean[size?id+"-"+size:String(id)]={id,size,quantity};
  }
  cart=clean;
- try { localStorage.setItem("cart",JSON.stringify(cart)); } catch {}
 }
-
-function openProduct(id) {
- const p=findProduct(id);
- if(!p) return;
- openedId=id;
- const sizes=availableSizes(p);
+function openProduct(id){
+ const p=findProduct(id);if(!p)return;
+ openedId=id;const sizes=availableSizes(p);
  selectedSize=sizes.length===1?sizes[0]:null;
- renderProduct();
- openDrawer("productDrawer");
+ renderProduct();openDrawer("productDrawer");
 }
-
-function renderProduct() {
- const p=findProduct(openedId);
- if(!p) return;
- const t=translations[lang];
- const sizes=availableSizes(p);
- const needSize=sizes.length&&!selectedSize;
+function renderProduct(){
+ const p=findProduct(openedId);if(!p)return;
+ const t=translations[lang],sizes=availableSizes(p),needSize=sizes.length&&!selectedSize;
  $("detailName").textContent=p.name||"";
  $("detailContent").innerHTML=`
-  <img class="detail-img" src="${escapeHTML(p.image_url)}" alt="" onerror="this.style.display='none'">
+  <img class="detail-img" src="${escapeHTML(p.image_url||"")}" alt="" onerror="this.style.display='none'">
   <div class="price">${money(p.price)}</div>
   ${p.color?`<p>${t.color}: ${escapeHTML(p.color)}</p>`:""}
   <p class="detail-text">${escapeHTML(p.description||p.discription||t.noDescription)}</p>
-  ${sizes.length?`<b>${t.size}:</b><div class="sizes">${sizes.map(s=>
-   `<button class="size ${selectedSize===s?"active":""}" onclick="chooseSize('${s}')">${s}</button>`).join("")}</div>`:""}
+  ${sizes.length?`<b>${t.size}:</b><div class="sizes">${sizes.map(s=>`<button class="size ${selectedSize===s?"active":""}" onclick="chooseSize('${s}')">${s}</button>`).join("")}</div>`:""}
   <button class="add" id="detailAdd" onclick="addFromProduct()" ${needSize?"disabled":""}>${needSize?t.chooseSize:t.add}</button>`;
 }
-
-function chooseSize(size) {
- selectedSize=size;
- renderProduct();
+function chooseSize(size){selectedSize=size;renderProduct();}
+function addFromProduct(){
+ const ok=putInCart(openedId,selectedSize);
+ $("detailAdd").textContent=ok?tr("added")+" ✓":tr("maxStock");
 }
-
-function addFromProduct() {
- const t=translations[lang];
- $("detailAdd").textContent=putInCart(openedId,selectedSize)?t.added+" ✓":t.maxStock;
+function addToCart(id){
+ const p=findProduct(id);if(!p)return;
+ if(availableSizes(p).length){openProduct(id);return;}
+ putInCart(id,null);
 }
-
-function addToCart(id) {
- const p=findProduct(id);
- if(!p) return;
- if(availableSizes(p).length) openProduct(id);
- else putInCart(id,null);
-}
-
-function putInCart(id,size) {
- if(!findProduct(id)) return false;
- const key=size?id+"-"+size:String(id);
- if(!cart[key]) cart[key]={id,size,quantity:0};
- return changeQty(key,1);
-}
-
-function changeQty(key,delta) {
- const item=cart[key];
- const p=item&&findPro
+function putInCart(id,size){
+ if(!findProduct(id))return false;
+ const key=
