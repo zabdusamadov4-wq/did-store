@@ -1,251 +1,363 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bek Store — Новогодний каталог</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{
-  --bg:#091f18;
-  --bg-2:#0f2e24;
-  --card:#13382c;
-  --gold:#e5be6b;
-  --gold-soft:#f6dfa4;
-  --text:#f4f7f5;
-  --muted:#b3c7be;
-  --line:rgba(229,190,107,.24);
-  --danger:#e06c6c;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:radial-gradient(circle at top,#164234 0%,var(--bg) 60%);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-header{
-  background:rgba(11,33,26,.92);
-  backdrop-filter:blur(8px);
-  padding:15px 5%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px;color:var(--gold-soft)}
-.logo span{color:var(--gold)}
-.header-actions{display:flex;gap:8px;align-items:center}
-.pill-btn{
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:8px 12px;
-  background:var(--card);
-  color:var(--gold-soft);
-  font-weight:700;
-}
-.hero{
-  margin:18px auto;
-  width:92%;
-  border-radius:22px;
-  padding:26px;
-  border:1px solid var(--line);
-  background:linear-gradient(125deg,#134232,#0a241b 60%,#3b2d12);
-  position:relative;
-  overflow:hidden;
-}
-.hero h1{margin:0 0 8px;font-size:28px;color:var(--gold-soft)}
-.hero p{margin:0 0 16px;color:var(--muted)}
-.hero .cta{
-  background:linear-gradient(135deg,var(--gold),var(--gold-soft));
-  color:#0c231b;
-  border:0;
-  border-radius:12px;
-  padding:12px 18px;
-  font-weight:800;
-}
-main{width:92%;margin:auto;padding-bottom:105px}
-.search{
-  display:flex;gap:8px;background:var(--card);
-  border:1px solid var(--line);border-radius:14px;padding:0 14px;align-items:center;margin:16px 0;
-}
-.search input{
-  width:100%;border:0;outline:0;padding:14px 0;background:transparent;color:var(--text);font-size:15px;
-}
-h2{font-size:19px;margin:22px 0 12px;color:var(--gold-soft)}
-.categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.cat{
-  white-space:nowrap;border:1px solid var(--line);border-radius:18px;
-  padding:9px 15px;background:var(--card);color:var(--text);
-}
-.cat.active,.size.active,.color-chip.active{
-  background:var(--gold);color:#0b221a;border-color:var(--gold);font-weight:700;
-}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
-}
-.product img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#0b221a;cursor:pointer}
-.product-info{padding:11px;display:flex;flex-direction:column;flex:1}
-.product-name{font-size:14px;font-weight:700;cursor:pointer;margin-bottom:4px}
-.product-meta{font-size:11px;color:var(--muted);margin-bottom:6px}
-.price{font-weight:800;font-size:15px;color:var(--gold-soft);margin:auto 0 9px}
-.btn-gold{
-  width:100%;border:0;border-radius:10px;padding:10px 8px;
-  background:var(--gold);color:#0b221a;font-weight:800;font-size:13px;
-}
-.btn-gold:disabled{opacity:.5}
-.empty{grid-column:1/-1;text-align:center;padding:32px 10px;color:var(--muted)}
-.bottom{
-  position:fixed;bottom:0;left:0;width:100%;
-  background:rgba(10,30,23,.96);border-top:1px solid var(--line);
-  display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:9;
-}
-.bottom button{
-  background:none;border:0;color:var(--muted);font-size:11px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-}
-.bottom strong{font-size:18px;color:var(--gold)}
-.drawer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;justify-content:center}
-.drawer.open{display:flex}
-.drawer-content{
-  width:100%;max-width:520px;max-height:90vh;height:88%;
-  background:var(--bg-2);border:1px solid var(--line);
-  border-radius:22px 22px 0 0;padding:18px;overflow:auto;margin-top:auto;
-}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg-2);padding-bottom:8px;z-index:2}
-.close{border:1px solid var(--line);background:var(--card);color:var(--gold-soft);border-radius:50%;width:34px;height:34px;font-size:20px}
-.detail-img{width:100%;max-height:280px;object-fit:contain;border-radius:14px;background:#091d16;margin:8px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-.size,.color-chip{padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
-.cart-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
-.cart-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#091d16;flex-shrink:0}
-.qty{display:flex;align-items:center;gap:8px;margin-top:6px}
-.qty button{border:1px solid var(--line);background:var(--card);color:var(--gold-soft);border-radius:7px;padding:4px 9px}
-.order-form{display:grid;gap:10px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.order-form input,.order-form select,.order-form textarea{
-  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
-  background:var(--bg);color:var(--text);outline:0;
-}
-.total{font-size:18px;font-weight:800;color:var(--gold-soft);margin:14px 0 6px}
-.status{text-align:center;color:var(--muted);padding:14px}
-.profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:12px}
-.profile-detail{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
-@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b16">
+  <title>BEK STORE</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #061711;
+      --bg-soft: #0a2119;
+      --panel: #10291f;
+      --panel-2: #153629;
+      --gold: #d8b66a;
+      --gold-light: #f2d995;
+      --text: #f8f3e7;
+      --muted: #b5c0b5;
+      --line: rgba(216,182,106,.23);
+      --danger: #ff9b91;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 8% 0%, rgba(36,104,69,.28), transparent 35%),
+        radial-gradient(ellipse at 95% 20%, rgba(181,139,61,.10), transparent 30%),
+        var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .page-shell { width: min(1180px, 100%); margin: 0 auto; padding-bottom: calc(92px + var(--safe-bottom)); }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 5%;
+      background: rgba(5,20,14,.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+    .brand { font-size: 21px; font-weight: 950; letter-spacing: 1.4px; white-space: nowrap; }
+    .brand span { color: var(--gold); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button, .lang-button {
+      min-height: 40px; border: 1px solid var(--line); border-radius: 13px;
+      color: var(--text); background: var(--panel); padding: 8px 12px;
+    }
+    .lang-button { color: var(--gold-light); font-weight: 800; }
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      width: 92%; min-height: 245px; margin: 20px auto 25px;
+      padding: 27px 23px; border: 1px solid rgba(242,217,149,.34);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(242,217,149,.18), transparent 24%),
+        linear-gradient(120deg, #0c3525 0%, #12432e 54%, #092219 100%);
+      box-shadow: 0 18px 48px rgba(0,0,0,.23), inset 0 0 40px rgba(216,182,106,.06);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .hero::before, .hero::after {
+      content: "✦  ·  ✧  ·  ✦"; position: absolute; z-index: -1;
+      color: rgba(242,217,149,.55); letter-spacing: 12px; white-space: nowrap;
+      font-size: 18px; animation: twinkle 3.5s ease-in-out infinite alternate;
+    }
+    .hero::before { top: 18px; right: 12px; }
+    .hero::after { bottom: 18px; left: 18px; opacity: .6; }
+    .tree { position: absolute; z-index: -1; right: 5%; bottom: -12px; font-size: clamp(75px, 19vw, 145px); opacity: .24; filter: drop-shadow(0 0 12px rgba(242,217,149,.22)); }
+    .tree.small { right: 27%; bottom: 0; font-size: clamp(43px, 11vw, 76px); opacity: .15; }
+    .hero-kicker { color: var(--gold-light); font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
+    .hero h1 { max-width: 650px; margin: 10px 0 9px; font-size: clamp(27px, 6vw, 43px); line-height: 1.08; }
+    .hero p { max-width: 510px; margin: 0 0 19px; color: #d8e1d8; line-height: 1.5; font-size: 14px; }
+    .gold-button {
+      width: max-content; max-width: 100%; border: 0; border-radius: 12px;
+      padding: 12px 18px; color: #182016; font-weight: 900;
+      background: linear-gradient(135deg, #f1d995, #c59b4e);
+      box-shadow: 0 7px 22px rgba(197,155,78,.19);
+    }
+    main { width: 92%; margin: 0 auto; }
+    .search-wrap {
+      display: flex; align-items: center; gap: 10px; margin: 18px 0 22px;
+      padding: 0 14px; border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(16,41,31,.9);
+    }
+    .search-wrap input { width: 100%; min-width: 0; padding: 14px 0; border: 0; outline: 0; color: var(--text); background: transparent; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 23px 0 13px; }
+    h2 { margin: 0; font-size: 19px; }
+    .section-note { color: var(--muted); font-size: 12px; }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 9px; scrollbar-width: thin; }
+    .category-chip {
+      flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px;
+      padding: 9px 14px; color: var(--muted); background: var(--panel);
+    }
+    .category-chip.active { color: #1c2118; border-color: var(--gold); background: var(--gold); font-weight: 800; }
+    .products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .product-card { overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(160deg, #112b20, #0b2118); }
+    .product-image-wrap { position: relative; background: #18372a; aspect-ratio: 1/1; overflow: hidden; }
+    .product-image { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .country-tag {
+      position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px);
+      padding: 5px 8px; border: 1px solid rgba(242,217,149,.3); border-radius: 999px;
+      color: var(--gold-light); background: rgba(4,18,12,.82); font-size: 10px; font-weight: 800;
+    }
+    .product-info { padding: 11px; }
+    .product-name { min-height: 36px; font-size: 13px; font-weight: 750; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
+    .product-category { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .product-price { margin: 9px 0 10px; color: var(--gold-light); font-size: 15px; font-weight: 900; }
+    .primary-button {
+      width: 100%; border: 1px solid rgba(242,217,149,.28); border-radius: 10px;
+      padding: 10px 8px; color: #1c2118; background: linear-gradient(135deg,#f0d58d,#c69d53); font-weight: 900; font-size: 12px;
+    }
+    .empty-state { grid-column: 1/-1; padding: 32px 12px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .bottom-nav {
+      position: fixed; z-index: 25; left: 0; bottom: 0; width: 100%;
+      display: flex; justify-content: space-around; gap: 4px;
+      padding: 10px 5px calc(10px + var(--safe-bottom));
+      border-top: 1px solid var(--line); background: rgba(5,20,14,.96); backdrop-filter: blur(15px);
+    }
+    .bottom-nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 58px; border: 0; color: var(--muted); background: transparent; font-size: 11px; }
+    .bottom-nav strong { color: var(--gold-light); font-size: 19px; }
+    .drawer {
+      display: none; position: fixed; z-index: 40; inset: 0; align-items: flex-end; justify-content: center;
+      padding-top: 30px; background: rgba(0,0,0,.68);
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: min(560px,100%); max-height: 92%; overflow-y: auto;
+      padding: 18px 18px calc(22px + var(--safe-bottom));
+      border: 1px solid var(--line); border-bottom: 0; border-radius: 23px 23px 0 0;
+      background: #0a2118; box-shadow: 0 -15px 50px rgba(0,0,0,.35);
+    }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .drawer-header h2 { color: var(--gold-light); }
+    .close-button { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: var(--panel); font-size: 22px; }
+    .cart-row { display: grid; grid-template-columns: 66px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .cart-thumb { width: 66px; height: 66px; border-radius: 11px; object-fit: cover; background: var(--panel-2); }
+    .cart-name { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+    .cart-meta { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .qty-control { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+    .qty-control button { width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--panel-2); }
+    .qty-control span { min-width: 15px; text-align: center; font-size: 12px; }
+    .cart-line-price { color: var(--gold-light); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .cart-total { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0; color: var(--gold-light); font-size: 18px; font-weight: 900; }
+    .form-field { display: block; margin: 12px 0; }
+    .form-field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+    .form-field input, .form-field textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: none;
+      padding: 12px; color: var(--text); background: #102b20;
+    }
+    .form-field textarea { min-height: 76px; resize: vertical; }
+    .form-field select {
+      width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: none;
+      padding: 12px; color: var(--text); background: #102b20;
+    }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--gold); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .muted-text { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .notice { margin: 12px 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: rgba(16,41,31,.75); font-size: 12px; line-height: 1.5; }
+    .notice.error { color: var(--danger); border-color: rgba(255,155,145,.35); }
+    .detail-image { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 14px; background: #17382a; }
+    .detail-description { color: #d3ddd3; white-space: pre-line; line-height: 1.55; font-size: 13px; overflow-wrap: anywhere; }
+    .option-title { margin: 15px 0 8px; color: var(--muted); font-size: 12px; }
+    .option-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option-button { min-width: 43px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--panel); }
+    .option-button.selected { color: #1b2118; border-color: var(--gold); background: var(--gold); font-weight: 900; }
+    .profile-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .avatar { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 12px; overflow: hidden; border-radius: 50%; background: var(--panel-2); font-size: 26px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { margin-bottom: 8px; font-size: 18px; font-weight: 900; }
+    .profile-detail { padding: 11px 0; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+    .footer-note { padding: 22px 5%; color: #829387; text-align: center; font-size: 11px; }
+    @keyframes twinkle { from { opacity: .35; } to { opacity: .9; } }
+    @media (min-width: 650px) {
+      .products { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+      .hero { min-height: 290px; padding: 38px; }
+      .product-info { padding: 14px; }
+    }
+    @media (min-width: 900px) { .products { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+    @media (max-width: 380px) {
+      .brand { font-size: 18px; }
+      .topbar { padding-left: 4%; padding-right: 4%; }
+      .hero, main { width: 94%; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .cart-row { grid-template-columns: 54px minmax(0,1fr) auto; gap: 8px; }
+      .cart-thumb { width: 54px; height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation: none !important; } }
+  </style>
 </head>
+
 <body>
-<header>
-  <div class="logo">🎄 BEK <span>STORE</span></div>
-  <div class="header-actions">
-    <button class="pill-btn" id="langBtn">UZ</button>
-    <button class="pill-btn" onclick="openDrawer('cartDrawer')">🛒 <span id="cartCount">0</span></button>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">BEK <span>STORE</span></div>
+      <div class="top-actions">
+        <button class="lang-button" id="langButton" type="button">UZ</button>
+        <button class="icon-button" id="headerCartButton" type="button" aria-label="Корзина">🛒 <span id="cartCount">0</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="tree" aria-hidden="true">🎄</div>
+      <div class="tree small" aria-hidden="true">🎄</div>
+      <div class="hero-kicker" id="heroKicker">NEW YEAR COLLECTION</div>
+      <h1 id="heroTitle">Покупки со всего мира</h1>
+      <p id="heroText">Китай · Турция · США — выбирайте любимые товары в BEK STORE.</p>
+      <button class="gold-button" id="heroButton" type="button">Смотреть товары</button>
+    </section>
+
+    <main>
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Найти товар..." aria-label="Поиск товаров">
+      </div>
+
+      <div class="section-heading">
+        <h2 id="categoriesTitle">Категории</h2>
+      </div>
+      <div class="categories" id="categories"></div>
+
+      <div class="section-heading">
+        <h2 id="catalogTitle">Каталог</h2>
+        <span class="section-note" id="productCount"></span>
+      </div>
+      <div class="products" id="products" aria-live="polite">
+        <div class="empty-state">Загружаем товары...</div>
+      </div>
+    </main>
+
+    <div class="footer-note">BEK STORE · Покупки со всего мира</div>
   </div>
-</header>
 
-<section class="hero">
-  <h1 id="heroTitle"></h1>
-  <p id="heroText"></p>
-  <button class="cta" id="heroButton" onclick="goCatalog()"></button>
-</section>
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button type="button" id="navHome"><strong>⌂</strong><span>Главная</span></button>
+    <button type="button" id="navCatalog"><strong>▦</strong><span>Каталог</span></button>
+    <button type="button" id="navCart"><strong>🛒</strong><span>Корзина</span></button>
+    <button type="button" id="navProfile"><strong>♙</strong><span>Профиль</span></button>
+  </nav>
 
-<main>
-  <div class="search">🔎<input id="searchInput"></div>
-  <h2 id="categoryTitle"></h2>
-  <div class="categories" id="categories"></div>
-  <h2 id="catalog"></h2>
-  <div class="products" id="products"></div>
-</main>
+  <section class="drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="drawer-header">
+        <h2 id="cartTitle">Моя корзина</h2>
+        <button class="close-button" type="button" data-close="cartDrawer" aria-label="Закрыть">×</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="cart-total"><span id="totalLabel">Итого</span><span id="cartTotal">0 so‘m</span></div>
+      <div id="checkoutArea">
+        <h2 id="checkoutTitle">Оформление заказа</h2>
+        <p class="muted-text" id="checkoutDescription">Заполните контактные данные. Итоговые условия доставки подтвердим отдельно.</p>
+        <form id="checkoutForm">
+          <label class="form-field"><span id="nameLabel">Имя и фамилия *</span><input id="customerName" name="customer_name" maxlength="100" autocomplete="name" required></label>
+          <div class="form-grid">
+            <label class="form-field"><span id="phoneLabel">Телефон *</span><input id="customerPhone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+998..." required></label>
+            <label class="form-field"><span id="addressLabel">Адрес *</span><input id="customerAddress" name="address" maxlength="250" autocomplete="street-address" required></label>
+          </div>
+          <label class="form-field">
+            <span id="deliveryLabel">Способ доставки *</span>
+            <select id="deliveryMethod" name="delivery_method" required>
+              <option value="courier" id="deliveryCourierOption">Курьер</option>
+              <option value="pickup" id="deliveryPickupOption">Самовывоз</option>
+              <option value="post" id="deliveryPostOption">Почта / пункт выдачи</option>
+            </select>
+          </label>
+          <label class="form-field"><span id="noteLabel">Комментарий (необязательно)</span><textarea id="customerNote" name="customer_note" maxlength="1000"></textarea></label>
+          <div class="notice" id="checkoutNotice">Отправка заказа станет доступна после подключения серверной функции.</div>
+          <button class="primary-button" id="submitOrderButton" type="submit">Отправить заказ</button>
+        </form>
+      </div>
+    </div>
+  </section>
 
-<nav class="bottom">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>🎄</strong><span id="navHome"></span></button>
-  <button onclick="goCatalog()"><strong>🎁</strong><span id="navCatalog"></span></button>
-  <button onclick="openDrawer('cartDrawer')"><strong>🛒</strong><span id="navCart"></span></button>
-  <button onclick="openProfile()"><strong>⭐</strong><span id="navProfile"></span></button>
-</nav>
+  <section class="drawer" id="productDrawer" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="drawer-header">
+        <h2 id="detailTitle">Товар</h2>
+        <button class="close-button" type="button" data-close="productDrawer" aria-label="Закрыть">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </section>
 
-<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeDrawer(this.id)">
-  <div class="drawer-content">
-    <div class="drawer-head"><h2 id="cartTitle"></h2><button class="close" onclick="closeDrawer('cartDrawer')">×</button></div>
-    <div id="cartItems"></div>
-    <div class="total" id="cartTotal"></div>
-    <form class="order-form" id="orderForm" onsubmit="submitOrder(event)">
-      <b id="orderFormTitle" style="color:var(--gold-soft)"></b>
-      <input id="custName" required>
-      <input id="custPhone" type="tel" required>
-      <input id="custAddress" required>
-      <select id="deliveryMethod">
-        <option value="courier" id="optCourier"></option>
-        <option value="pickup" id="optPickup"></option>
-      </select>
-      <textarea id="custNote" rows="2"></textarea>
-      <button class="btn-gold" type="submit" id="submitOrderBtn"></button>
-      <div class="status" id="orderStatus"></div>
-    </form>
-  </div>
-</div>
+  <section class="drawer" id="profileDrawer" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="drawer-header">
+        <h2 id="profileTitle">Мой профиль</h2>
+        <button class="close-button" type="button" data-close="profileDrawer" aria-label="Закрыть">×</button>
+      </div>
+      <div id="profileContent"></div>
+    </div>
+  </section>
 
-<div class="drawer" id="productDrawer" onclick="if(event.target===this)closeDrawer(this.id)">
-  <div class="drawer-content">
-    <div class="drawer-head"><h2 id="detailName"></h2><button class="close" onclick="closeDrawer('productDrawer')">×</button></div>
-    <div id="detailContent"></div>
-  </div>
-</div>
+  <script>
+    "use strict";
 
-<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeDrawer(this.id)">
-  <div class="drawer-content">
-    <div class="drawer-head"><h2 id="profileTitle"></h2><button class="close" onclick="closeDrawer('profileDrawer')">×</button></div>
-    <div id="profileContent"></div>
-  </div>
-</div>
+    // Публичный ключ Supabase предназначен для клиентского приложения.
+    // Service role key и токен Telegram-бота нельзя помещать в этот файл.
+    const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
+    const EDGE_FUNCTION_NAME = "bright-responder";
+    const CART_STORAGE_KEY = "bek_store_cart_v2";
+    const SIZES = ["S", "M", "L", "XL", "XXL"];
 
-<script>
-const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-
-const SIZES = ["S","M","L","XL","XXL"];
-let allProducts = [];
-let loadState = "loading";
-let cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
-let activeCategory = "all";
-let lang = "ru";
-let isAdmin = false;
-let selectedSize = null;
-let selectedColor = null;
-let openedId = null;
-
-const translations = {
-  ru: {
-    heroTitle:"Новогодний Bek Store 🎄",
-    heroText:"Китай · Турция · США — подарки и стиль с доставкой",
-    heroButton:"Смотреть каталог",
-    search:"Найти товар...",
-    categories:"Категории",
-    popular:"Каталог товаров",
-    all:"Все товары",
-    add:"В корзину",
-    color:"Цвет",
-    country:"Страна",
-    specs:"Характеристики",
-    size:"Размер",
-    chooseSize:"Выберите размер",
-    added:"Добавлено",
-    maxStock:"Больше нет в наличии",
-    noDescription:"Описания пока нет",
-    home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
-    cartTitle:"Корзина",total:"Итого",empty:"Товаров пока нет",emptyCart:"Корзина пуста",
-    loading:"Загружаем товары...",error:"Ошибка загрузки. Обновите страницу.",noResults:"Ничего не найдено",
-    orderFormTitle:"Оформление заказа",
-    custName:"Ваше имя",custPhone:"Телефон (+998
+    const translations = {
+      ru: {
+        kicker: "НОВОГОДНЯЯ КОЛЛЕКЦИЯ",
+        heroTitle: "Покупки со всего мира",
+        heroText: "Китай · Турция · США — выбирайте любимые товары в BEK STORE.",
+        heroButton: "Смотреть товары",
+        search: "Найти товар...",
+        categories: "Категории",
+        catalog: "Каталог",
+        all: "Все товары",
+        add: "В корзину",
+        added: "Добавлено ✓",
+        unavailable: "Нет в наличии",
+        loading: "Загружаем товары...",
+        loadError: "Не удалось загрузить товары. Проверьте подключение и настройки доступа Supabase.",
+        emptyProducts: "Пока товаров нет.",
+        noResults: "По вашему запросу ничего не найдено.",
+        country: "Страна",
+        color: "Цвет",
+        size: "Размер",
+        chooseColor: "Выберите цвет",
+        chooseSize: "Выберите размер",
+        noDescription: "Описание пока не добавлено.",
+        cart: "Моя корзина",
+        emptyCart: "Корзина пуста.",
+        total: "Итого",
+        checkout: "Оформление заказа",
+        checkoutDescription: "Заполните контактные данные. Итоговые условия доставки подтвердим отдельно.",
+        name: "Имя и фамилия *",
+        phone: "Телефон *",
+        address: "Адрес *",
+        delivery: "Способ доставки *",
+        deliveryCourier: "Курьер",
+        deliveryPickup: "Самовывоз",
+        deliveryPost: "Почта / пункт выдачи",
+        note: "Комментарий (необязательно)",
+        sendOrder: "Отправить заказ",
+        serverPending: "Форма готова. Отправка заработает после настройки серверного действия create_order в bright-responder.",
+        profile: "Мой профиль",
+        notTelegram: "Откройте магазин через Telegram, чтобы увидеть данные аккаунта.",
+        telegramUser: "Пользователь Telegram",
+        username: "Имя пользователя",
+        telegramId: "Telegram ID",
+        home: "Главная",
+        navCatalog: "Каталог",
+        navCart: "Корзина",
+        navProfile: "Профиль",
+        count: "товаров",
+        invalidCart: "В корзине есть товар, который больше недоступен. Обновите корзину.",
+        mis
