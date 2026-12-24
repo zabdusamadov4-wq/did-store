@@ -1,492 +1,64 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071b16">
-<title>BEK STORE — Admin</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{--bg:#071b16;--panel:#102a21;--panel2:#17372b;--gold:#dfbd79;--text:#f5f2e9;--muted:#a8b9af;--line:#29483a}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-#app{max-width:850px;margin:auto;padding:18px 14px 100px}
-header{margin-bottom:20px}
-h1{font-size:24px;margin:0 0 5px}
-h2{font-size:18px;margin:0 0 15px}
-h3{font-size:16px;margin:0 0 8px}
-p{line-height:1.5}
-.muted{color:var(--muted);font-size:13px}
-.page{display:none}
-.page.active{display:block}
-.box,.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.field{display:grid;gap:7px;min-width:0;margin-bottom:4px}
-.full{grid-column:1/-1}
-label{font-size:13px;color:var(--muted)}
-input,textarea,select{width:100%;min-width:0;background:#091f18;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
-textarea{min-height:85px;resize:vertical}
-.btn{border:0;border-radius:10px;padding:12px 15px;background:var(--gold);color:#17251d;font-weight:700}
-.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.btn.danger{background:#572c2c;color:#fff}
-.btn:disabled{opacity:.5;cursor:wait}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.head h2{margin:0}
-.item{display:flex;gap:12px;align-items:flex-start}
-.item img{width:80px;height:100px;object-fit:cover;border-radius:9px}
-.item-info{flex:1;min-width:0;overflow-wrap:anywhere}
-.item-info p{margin:5px 0}
-.small{font-size:12px;padding:9px 11px}
-.empty{text-align:center;color:var(--muted);padding:25px 10px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#091f18;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
-nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:4px}
-nav button.active{color:var(--gold)}
-nav span{display:block;font-size:19px;margin-bottom:3px}
-#gate{text-align:center;padding:45px 20px}
-.preview{border:1px dashed var(--gold);padding:15px;border-radius:12px;margin:15px 0}
-</style>
-</head>
-<body>
-<div id="gate">Проверяю доступ администратора...</div>
-<div id="app" hidden>
-<header><h1 id="pageTitle">Товары</h1><div class="muted">BEK STORE · Панель управления</div></header>
-
-<section class="page active" id="products">
- <div class="box">
-  <h2 id="formTitle">Добавить товар</h2>
-  <form id="productForm">
-   <div class="form-grid">
-    <div class="field full"><label>Название товара</label><input id="name" maxlength="150" required placeholder="Например, Мужская футболка"></div>
-    <div class="field"><label>Цена (UZS)</label><input id="price" type="number" min="0" step="1" required placeholder="150000"></div>
-    <div class="field"><label>Категория</label><select id="category"></select></div>
-    <div class="field full"><label>Цвет</label><input id="color" placeholder="Чёрный, белый..."></div>
-    <div class="field full"><label>Описание</label><textarea id="description" placeholder="Материал, модель, особенности..."></textarea></div>
-    <div class="field full">
-     <label>Фотография товара</label>
-     <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-     <div class="muted">Обязательно для нового товара. При редактировании можно оставить прежнее.</div>
-    </div>
-    <div class="field"><label>Размер S — количество</label><input type="number" min="0" step="1" data-size="S" value="0"></div>
-    <div class="field"><label>Размер M — количество</label><input type="number" min="0" step="1" data-size="M" value="0"></div>
-    <div class="field"><label>Размер L — количество</label><input type="number" min="0" step="1" data-size="L" value="0"></div>
-    <div class="field"><label>Размер XL — количество</label><input type="number" min="0" step="1" data-size="XL" value="0"></div>
-    <div class="field"><label>Размер XXL — количество</label><input type="number" min="0" step="1" data-size="XXL" value="0"></div>
-   </div>
-   <div class="actions">
-    <button class="btn" id="saveProduct" type="submit">Сохранить товар</button>
-    <button class="btn secondary" id="cancelEdit" type="button" hidden>Отмена</button>
-   </div>
-  </form>
- </div>
- <div class="box">
-  <div class="head"><h2>Все товары</h2><button class="btn secondary small" id="refreshProducts">Обновить</button></div>
-  <div id="productList"></div>
- </div>
-</section>
-
-<section class="page" id="orders">
- <div class="head"><h2>Заказы покупателей</h2><button class="btn secondary small" id="refreshOrders">Обновить</button></div>
- <div id="orderList"></div>
-</section>
-
-<section class="page" id="stock">
- <div class="head"><h2>Остатки товаров</h2><button class="btn secondary small" id="refreshStock">Обновить</button></div>
- <div id="stockList"></div>
-</section>
-
-<section class="page" id="categories">
- <div class="box">
-  <h2>Добавить категорию</h2>
-  <form id="categoryForm">
-   <div class="field"><label>Название категории</label><input id="categoryName" required placeholder="Например, Верхняя одежда"></div>
-   <div class="field"><label>Описание</label><input id="categoryDescription"></div>
-   <div class="actions"><button class="btn" type="submit" id="saveCategory">Добавить категорию</button></div>
-  </form>
- </div>
- <div class="box"><h2>Список категорий</h2><div id="categoryList"></div></div>
-</section>
-
-<section class="page" id="editor">
- <div class="box">
-  <h2>Настройки магазина</h2>
-  <form id="settingsForm">
-   <div class="field"><label>Название магазина</label><input id="siteName" maxlength="100"></div>
-   <div class="field"><label>Текст главного баннера</label><input id="bannerText" placeholder="Новая коллекция"></div>
-   <div class="preview">
-    <div class="muted">Предпросмотр</div>
-    <h2 id="previewName">BEK STORE</h2>
-    <p id="previewBanner">Новая коллекция</p>
-   </div>
-   <button class="btn" type="submit" id="saveSettings" disabled>Сохранить настройки</button>
-  </form>
-  <p class="muted">Чтобы настройки отображались в магазине, его код тоже должен их загружать.</p>
- </div>
-</section>
-
-<nav>
- <button class="active" data-page="products"><span>▣</span>Товары</button>
- <button data-page="orders"><span>▤</span>Заказы</button>
- <button data-page="stock"><span>▦</span>Склад</button>
- <button data-page="categories"><span>▧</span>Категории</button>
- <button data-page="editor"><span>✎</span>Сайт</button>
-</nav>
-</div>
-
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-const tg = window.Telegram?.WebApp;
-const SIZES = ["S","M","L","XL","XXL"];
-const DEFAULT_CATEGORIES = ["Мужская одежда","Женская одежда","Детская одежда","Обувь","Аксессуары"];
-const titles = {products:"Товары",orders:"Заказы",stock:"Склад",categories:"Категории",editor:"Настройки сайта"};
-let db;
-let editingId = null;
-let theme = {};
-
-function notify(message) {
- const text = String(message).slice(0,250);
- if (tg?.initData && tg.isVersionAtLeast("6.2")) tg.showAlert(text);
- else alert(text);
-}
-
-function ask(message) {
- if (tg?.initData && tg.isVersionAtLeast("6.2")) {
-  return new Promise(resolve => tg.showConfirm(message.slice(0,250), resolve));
- }
- return Promise.resolve(confirm(message));
-}
-
-async function call(action, payload = {}) {
- const {data,error} = await db.functions.invoke("bright-responder", {
-  body:{...payload,action,initData:tg?.initData || ""}
- });
- if(error) {
-  let message = error.message;
-  try { message = (await error.context.json()).error || message; } catch {}
-  throw new Error(message);
- }
- if(data?.error) throw new Error(data.error);
- return data;
-}
-
-function make(tag, className, text) {
- const node = document.createElement(tag);
- if(className) node.className = className;
- if(text !== undefined) node.textContent = text;
- return node;
-}
-
-function button(text, className, onclick) {
- const node = make("button", "btn small " + className, text);
- node.type = "button";
- node.onclick = onclick;
- return node;
-}
-
-const money = value => Number(value || 0).toLocaleString("ru-RU") + " сум";
-const sizeText = sizes => SIZES.map(s => s + ": " + Number(sizes?.[s] || 0)).join(" · ");
-
-// Общая загрузка списков
-async function loadList(id, action, key, empty, draw) {
- const container = $(id);
- container.textContent = "Загрузка...";
- try {
-  const list = (await call(action))[key] || [];
-  container.replaceChildren(...list.map(draw));
-  if(!list.length) container.append(make("div","empty",empty));
-  return list;
- } catch(error) {
-  container.textContent = "Ошибка загрузки: " + error.message;
-  return null;
- }
-}
-
-// Товары и склад
-function productCard(product) {
- const card = make("div","item");
- if(product.image_url) {
-  const img = make("img");
-  img.src = product.image_url;
-  img.alt = product.name || "Товар";
-  card.append(img);
- }
- const info = make("div","item-info");
- info.append(
-  make("h3","",product.name || "Без названия"),
-  make("p","",money(product.price)),
-  make("p","muted","Категория: " + (product.category || "—")),
-  make("p","muted","Цвет: " + (product.color || "—")),
-  make("p","muted",sizeText(product.sizes))
- );
- const actions = make("div","actions");
- actions.append(
-  button("Изменить","secondary",() => editProduct(product)),
-  button("Удалить","danger",async () => {
-   if(!await ask("Удалить товар «" + product.name + "»?")) return;
-   try {
-    await call("delete_product",{id:product.id});
-    if(editingId === product.id) resetProductForm();
-    await loadProducts();
-   } catch(error) { notify("Ошибка: " + error.message); }
-  })
- );
- info.append(actions);
- card.append(info);
- return card;
-}
-
-const loadProducts = () => loadList("productList","list_products","products","Товаров пока нет.",productCard);
-
-const loadStock = () => loadList("stockList","list_products","products","Товаров пока нет.",product => {
- const card = make("div","box");
- card.append(
-  make("h3","",product.name || "Без названия"),
-  make("p","muted",sizeText(product.sizes)),
-  button("Изменить остатки","secondary",() => editProduct(product))
- );
- return card;
-});
-
-function addCategoryOption(name) {
- if(name && ![...$("category").options].some(o => o.value === name)) {
-  $("category").add(new Option(name,name));
- }
-}
-
-function resetProductForm() {
- editingId = null;
- $("productForm").reset();
- $("formTitle").textContent = "Добавить товар";
- $("saveProduct").textContent = "Сохранить товар";
- $("cancelEdit").hidden = true;
-}
-
-function editProduct(product) {
- showPage("products");
- editingId = product.id;
- $("name").value = product.name || "";
- $("price").value = product.price ?? "";
- addCategoryOption(product.category);
- $("category").value = product.category || "";
- $("color").value = product.color || "";
- $("description").value = product.discription || "";
- $("photo").value = "";
- document.querySelectorAll("[data-size]").forEach(input => {
-  input.value = Number(product.sizes?.[input.dataset.size] || 0);
- });
- $("formTitle").textContent = "Редактировать товар №" + product.id;
- $("saveProduct").textContent = "Сохранить изменения";
- $("cancelEdit").hidden = false;
-}
-
 async function toJpeg(file) {
- if(file.size > 15 * 1024 * 1024) throw new Error("Исходное фото должно быть меньше 15 МБ.");
- const img = await createImageBitmap(file);
- const scale = Math.min(1,1200 / Math.max(img.width,img.height));
- const canvas = document.createElement("canvas");
- canvas.width = Math.round(img.width * scale);
- canvas.height = Math.round(img.height * scale);
- const ctx = canvas.getContext("2d");
- ctx.fillStyle = "#fff";
- ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.drawImage(img,0,0,canvas.width,canvas.height);
- return canvas.toDataURL("image/jpeg",0.85);
-}
-
-$("productForm").addEventListener("submit",async event => {
- event.preventDefault();
- const save = $("saveProduct");
- const id = editingId;
- save.disabled = true;
- try {
-  const name = $("name").value.trim();
-  const price = Number($("price").value);
-  if(!name || !Number.isFinite(price) || price < 0) throw new Error("Проверь название и цену.");
-
-  const sizes = {};
-  document.querySelectorAll("[data-size]").forEach(input => {
-   const value = Number(input.value || 0);
-   if(!Number.isInteger(value) || value < 0) throw new Error("Проверь количество по размерам.");
-   sizes[input.dataset.size] = value;
-  });
-
-  const payload = {
-   name, price, sizes,
-   category:$("category").value,
-   color:$("color").value.trim(),
-   description:$("description").value.trim()
-  };
-
-  const file = $("photo").files[0];
-  if(id === null && !file) throw new Error("Для нового товара нужна фотография.");
-  save.textContent = "Сохраняю...";
-  if(file) {
-   const result = await call("upload_image",{imageBase64:await toJpeg(file),imageType:"image/jpeg"});
-   if(!result.image_url) throw new Error("Сервер не вернул адрес фотографии.");
-   payload.image_url = result.image_url;
+  if (!file) {
+    throw new Error("Выберите фотографию.");
   }
 
-  if(id === null) await call("add_product",payload);
-  else await call("update_product",{...payload,id});
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Фото должно быть меньше 15 МБ.");
+  }
 
-  notify(id === null ? "Товар добавлен!" : "Товар обновлён!");
-  resetProductForm();
-  await loadProducts();
- } catch(error) {
-  notify("Ошибка: " + error.message);
- } finally {
-  save.disabled = false;
-  save.textContent = editingId === null ? "Сохранить товар" : "Сохранить изменения";
- }
-});
+  let img;
 
-// Заказы
-function orderCard(order) {
- const card = make("div","box");
- card.append(
-  make("h3","","Заказ №" + order.id),
-  make("p","","Покупатель: " + (order.customer_name || "—")),
-  make("p","","Телефон: " + (order.phone || "—")),
-  make("p","","Адрес: " + (order.address || "—")),
-  make("p","","Сумма: " + money(order.total_price)),
-  make("p","muted","Создан: " + (order.created_at ? new Date(order.created_at).toLocaleString("ru-RU") : "—"))
- );
- const select = make("select");
- [["new","Новый"],["processing","В обработке"],["shipped","Отправлен"],["completed","Завершён"],["cancelled","Отменён"]]
-  .forEach(([value,label]) => select.add(new Option(label,value)));
- select.value = order.status || "new";
- const save = button("Сохранить статус","",async () => {
-  save.disabled = true;
   try {
-   await call("update_order_status",{id:order.id,status:select.value});
-   notify("Статус заказа обновлён.");
-  } catch(error) { notify("Ошибка: " + error.message); }
-  finally { save.disabled = false; }
- });
- const actions = make("div","actions");
- actions.append(select,save);
- card.append(actions);
- return card;
-}
-const loadOrders = () => loadList("orderList","list_orders","orders","Заказов пока нет.",orderCard);
+    const url = URL.createObjectURL(file);
 
-// Категории
-function categoryCard(category) {
- const card = make("div","item");
- const info = make("div","item-info");
- info.append(make("h3","",category.name));
- if(category.discription) info.append(make("p","muted",category.discription));
- info.append(button("Удалить","danger",async () => {
-  if(!await ask("Удалить категорию «" + category.name + "»?")) return;
-  try {
-   await call("delete_category",{id:category.id});
-   await loadCategories();
-  } catch(error) { notify("Ошибка: " + error.message); }
- }));
- card.append(info);
- return card;
-}
+    try {
+      img = await new Promise((resolve, reject) => {
+        const image = new Image();
 
-async function loadCategories() {
- const list = await loadList("categoryList","list_categories","categories","Категорий пока нет.",categoryCard);
- if(!list) return;
- const current = $("category").value;
- $("category").replaceChildren();
- (list.length ? list.map(c => c.name) : DEFAULT_CATEGORIES).forEach(addCategoryOption);
- if(editingId !== null) addCategoryOption(current);
- if([...$("category").options].some(o => o.value === current)) $("category").value = current;
-}
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(
+          new Error("Не удалось прочитать фотографию.")
+        );
 
-$("categoryForm").addEventListener("submit",async event => {
- event.preventDefault();
- $("saveCategory").disabled = true;
- try {
-  const name = $("categoryName").value.trim();
-  if(!name) throw new Error("Введите название категории.");
-  await call("add_category",{name,description:$("categoryDescription").value.trim()});
-  $("categoryForm").reset();
-  await loadCategories();
- } catch(error) { notify("Ошибка: " + error.message); }
- finally { $("saveCategory").disabled = false; }
-});
+        image.src = url;
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
 
-// Настройки
-function updatePreview() {
- $("previewName").textContent = $("siteName").value || "BEK STORE";
- $("previewBanner").textContent = $("bannerText").value || "Новая коллекция";
-}
-$("siteName").addEventListener("input",updatePreview);
-$("bannerText").addEventListener("input",updatePreview);
+  } catch (error) {
+    throw new Error(
+      "Формат фотографии не поддерживается. Выберите JPG или PNG."
+    );
+  }
 
-async function loadSettings() {
- $("saveSettings").disabled = true;
- try {
-  const {settings} = await call("get_settings");
-  $("siteName").value = settings?.site_name || "BEK STORE";
-  $("bannerText").value = settings?.banner_text || "";
-  theme = settings?.theme || {};
-  updatePreview();
-  $("saveSettings").disabled = false;
- } catch(error) { notify("Ошибка загрузки настроек: " + error.message); }
-}
-
-$("settingsForm").addEventListener("submit",async event => {
- event.preventDefault();
- $("saveSettings").disabled = true;
- try {
-  const result = await call("save_settings",{
-   site_name:$("siteName").value.trim() || "BEK STORE",
-   banner_text:$("bannerText").value.trim(),
-   theme
-  });
-  if(!result.settings) throw new Error("В таблице site_settings нет строки с id = 1.");
-  notify("Настройки сохранены.");
- } catch(error) { notify("Ошибка: " + error.message); }
- finally { $("saveSettings").disabled = false; }
-});
-
-// Навигация и запуск
-const loaders = {products:loadProducts,orders:loadOrders,stock:loadStock,categories:loadCategories,editor:loadSettings};
-
-function showPage(page) {
- document.querySelectorAll(".page").forEach(el => el.classList.toggle("active",el.id === page));
- document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active",el.dataset.page === page));
- $("pageTitle").textContent = titles[page];
- window.scrollTo(0,0);
- loaders[page]();
-}
-
-document.querySelectorAll("[data-page]").forEach(el => el.addEventListener("click",() => showPage(el.dataset.page)));
-$("cancelEdit").onclick = resetProductForm;
-$("refreshProducts").onclick = loadProducts;
-$("refreshOrders").onclick = loadOrders;
-$("refreshStock").onclick = loadStock;
-
-async function init() {
- try {
-  tg?.ready();
-  tg?.expand();
-  if(!tg?.initData) throw new Error("откройте панель через Telegram-бота.");
-  db = window.supabase.createClient(
-   "https://jqsardcceauuxehpwgrg.supabase.co",
-   "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w"
+  const scale = Math.min(
+    1,
+    1200 / Math.max(img.width, img.height)
   );
-  const {authorized} = await call("verify_admin");
-  if(!authorized) throw new Error("вы не являетесь администратором.");
-  $("gate").hidden = true;
-  $("app").hidden = false;
-  loadProducts();
-  loadCategories();
- } catch(error) {
-  $("gate").textContent = "Нет доступа: " + error.message;
- }
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx || !canvas.width || !canvas.height) {
+    throw new Error("Не удалось обработать фотографию.");
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.drawImage(
+    img,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  return canvas.toDataURL("image/jpeg", 0.85);
 }
-init();
-</script>
-</body>
-</html>
