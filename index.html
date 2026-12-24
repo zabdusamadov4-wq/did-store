@@ -1,136 +1,71 @@
-@media(min-width:650px){
-  .products{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hero{min-height:240px}
-}
-
-/* ===== BEK STORE — NEW YEAR THEME ===== */
-
-body{
-  background:
-    radial-gradient(circle at 10% 10%,#ffffff 0 2px,transparent 3px),
-    radial-gradient(circle at 80% 30%,#ffffff 0 2px,transparent 3px),
-    linear-gradient(180deg,#f7f2e9,#f2eee4);
-  background-size:90px 90px,120px 120px,100% 100%;
-}
-
-header{
-  background:linear-gradient(110deg,#fffdf9,#f4eee2);
-  border-bottom:2px solid #d8c49d;
-}
-
-.logo::before{
-  content:"🎄 ";
-}
-
-.logo span{
-  color:#a77c54;
-}
-
-.hero{
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(120deg,#123d30,#1c6549,#b08a51);
-  border:1px solid #d6bd83;
-  box-shadow:0 8px 22px #244c3525;
-}
-
-.hero::before{
-  content:"❄️     ✨       ❄️";
-  position:absolute;
-  top:12px;
-  right:15px;
-  font-size:22px;
-  opacity:.85;
-  pointer-events:none;
-}
-
-.hero::after{
-  content:"🎁  🎄";
-  position:absolute;
-  right:18px;
-  bottom:14px;
-  font-size:34px;
-  pointer-events:none;
-}
-
-.hero h1,.hero p,.hero button{
-  position:relative;
-  z-index:1;
-}
-
-.hero h1{
-  text-shadow:0 2px 8px #0004;
-}
-
-.hero button{
-  background:#fff8e8;
-  color:#174632;
-  border:1px solid #e4c77e;
-}
-
-h2::before{
-  content:"✨ ";
-}
-
-.product{
-  box-shadow:0 4px 13px #57432b12;
-  transition:transform .2s,box-shadow .2s;
-}
-
-.product:active{
-  transform:scale(.98);
-}
-
-.add{
-  background:linear-gradient(110deg,#174b35,#28734d);
-  border:1px solid #c5a35e;
-}
-
-.cat.active,.size.active{
-  background:#174b35;
-  border-color:#c5a35e;
-}
-
-.bottom{
-  border-top:2px solid #d8c49d;
-  background:#fffdf9;
-}
-
-.bottom strong{
-  color:#174b35;
-}
-
-.profile-card{
-  border-color:#d8c49d;
-}
-
-/* Снег */
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:4;
-  pointer-events:none;
-  opacity:.55;
-  background-image:
-    radial-gradient(3px 3px at 20px 30px,#fff 50%,transparent 60%),
-    radial-gradient(2px 2px at 80px 120px,#fff 50%,transparent 60%),
-    radial-gradient(3px 3px at 150px 70px,#fff 50%,transparent 60%),
-    radial-gradient(2px 2px at 220px 180px,#fff 50%,transparent 60%);
-  background-size:250px 220px;
-  animation:snowfall 12s linear infinite;
-}
-
-@keyframes snowfall{
-  from{background-position:0 0}
-  to{background-position:0 440px}
-}
-
-@media(prefers-reduced-motion:reduce){
-  body::before{animation:none}
-  .product{transition:none}
-}
-
-/* ===== END NEW YEAR THEME ===== */
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102d24">
+<title>BEK STORE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f0e6;--card:#fffdf8;--ink:#24382e;--muted:#827f70;--green:#153d30;--gold:#c7a56a;--line:#e8dfcf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:white;padding:15px 4%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 12px #0002}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}.logo span{color:var(--gold)}.head-actions{display:flex;gap:8px}.lang,.head-btn{border:1px solid #ffffff55;border-radius:20px;padding:9px 12px;background:#ffffff12;color:white}
+.hero{margin:18px auto;width:92%;min-height:190px;border-radius:20px;padding:25px;color:white;background:radial-gradient(circle at 85% 15%,#d5bd86 0 2px,transparent 3px),linear-gradient(120deg,#102e24,#37644b 65%,#9a8050);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hero h1{font-size:28px;margin:0 0 10px}.hero p{margin:0 0 18px;color:#f4ead7}.hero button{background:#f7edda;color:var(--green);border:0;border-radius:10px;padding:12px 17px;width:max-content;font-weight:bold}
+main{width:92%;margin:auto;padding-bottom:100px}.search{display:flex;gap:8px;background:white;border:1px solid var(--line);border-radius:13px;padding:0 13px;align-items:center;margin:20px 0}.search input{width:100%;border:0;outline:0;padding:15px 0;background:transparent;font-size:16px;color:var(--ink)}
+h2{font-size:20px;margin:24px 0 14px}.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px}.cat{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:10px 16px;background:white;color:var(--ink)}.cat.active,.size.active,.choice.active{background:var(--green);color:white;border-color:var(--green)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.product{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 16px #4c3b2010}.product img{width:100%;aspect-ratio:1;object-fit:cover;background:#eee5d9;cursor:pointer}.product-info{padding:11px}.product-name{font-size:14px;font-weight:700;min-height:35px;line-height:1.3;cursor:pointer}.product-category{font-size:11px;color:var(--muted);margin:6px 0}.price{font-weight:800;font-size:15px;margin:8px 0}.add,.primary{width:100%;border:0;border-radius:10px;padding:12px 8px;background:var(--green);color:white;font-weight:bold}.add:disabled{opacity:.5}.empty{grid-column:1/-1;text-align:center;padding:35px 10px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;width:100%;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:8}.bottom button{background:none;border:0;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:5px}.bottom strong{font-size:20px;color:var(--green)}
+.drawer{display:none;position:fixed;inset:0;background:#0007;z-index:10;justify-content:center}.drawer.open{display:flex}.drawer-content{width:100%;max-width:500px;height:90%;background:var(--bg);border-radius:22px 22px 0 0;padding:18px;overflow:auto;margin-top:auto}.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.close{border:0;background:white;border-radius:50%;min-width:36px;height:36px;font-size:21px}
+.cart-item{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}.cart-thumb{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#eee}.cart-main{flex:1;min-width:0}.cart-main small{display:block;color:var(--muted);margin-top:4px}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 10px}.total{font-size:19px;font-weight:bold;margin:18px 0}.status{text-align:center;color:var(--muted);padding:20px}
+.field{display:block;margin:12px 0}.field span{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);outline-color:var(--gold)}.field textarea{min-height:75px;resize:vertical}.choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.choice,.size{border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);padding:9px 12px}.detail-img{width:100%;max-height:42vh;object-fit:contain;border-radius:15px;background:#eee5d9;margin-top:10px}.detail-text{line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:15px}.avatar{width:60px;height:60px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.profile-detail{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:230px}}
 </style>
+</head>
+<body>
+<header><div class="logo">BEK <span>STORE</span></div><div class="head-actions"><button class="lang" id="langBtn">UZ</button><button class="head-btn" onclick="openDrawer('cartDrawer')">🛒 <span id="cartCount">0</span></button></div></header>
+<section class="hero"><h1 id="heroTitle"></h1><p id="heroText"></p><button id="heroButton" onclick="goCatalog()"></button></section>
+<main><div class="search">🔎 <input id="searchInput"></div><h2 id="categoryTitle"></h2><div class="categories" id="categories"></div><h2 id="catalogTitle"></h2><div class="products" id="products"></div></main>
+<nav class="bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})"><strong>⌂</strong><span id="navHome"></span></button><button onclick="goCatalog()"><strong>▦</strong><span id="navCatalog"></span></button><button onclick="openDrawer('cartDrawer')"><strong>🛒</strong><span id="navCart"></span></button><button onclick="openProfile()"><strong>♙</strong><span id="navProfile"></span></button></nav>
+<div class="drawer" id="cartDrawer" onclick="if(event.target===this)closeDrawer(this.id)"><div class="drawer-content"><div class="drawer-head"><h2 id="cartTitle"></h2><button class="close" onclick="closeDrawer('cartDrawer')">×</button></div><div id="cartItems"></div><div class="total" id="cartTotal"></div><div id="checkoutForm"></div></div></div>
+<div class="drawer" id="productDrawer" onclick="if(event.target===this)closeDrawer(this.id)"><div class="drawer-content"><div class="drawer-head"><h2 id="detailName"></h2><button class="close" onclick="closeDrawer('productDrawer')">×</button></div><div id="detailContent"></div></div></div>
+<div class="drawer" id="profileDrawer" onclick="if(event.target===this)closeDrawer(this.id)"><div class="drawer-content"><div class="drawer-head"><h2 id="profileTitle"></h2><button class="close" onclick="closeDrawer('profileDrawer')">×</button></div><div id="profileContent"></div></div></div>
+<script>
+const SUPABASE_URL="https://jqsardcceauuxehpwgrg.supabase.co";
+const SUPABASE_KEY="sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
+const SIZES=["S","M","L","XL","XXL"];
+const COUNTRIES=[["china","Китай","Xitoy"],["usa","Америка","Amerika"],["turkey","Турция","Turkiya"]];
+let allProducts=[],loadState="loading",cart={},activeCategory="all",lang="ru",selectedSize=null,selectedColor=null,selectedCountry="china",openedId=null;
+try{cart=JSON.parse(localStorage.getItem("cart"))||{}}catch{}
+const T={
+ru:{heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · Америка — в одном месте",heroButton:"Смотреть товары",search:"Найти товар...",categories:"Категории",popular:"Каталог товаров",all:"Все товары",add:"В корзину",color:"Цвет",size:"Размер",country:"Страна заказа",chooseSize:"Выберите размер",added:"Добавлено",maxStock:"Нет в наличии",noDescription:"Описания пока нет",home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",cartTitle:"Моя корзина",total:"Итого",empty:"Товаров пока нет",emptyCart:"Корзина пуста",loading:"Загружаем товары...",error:"Не удалось загрузить товары. Обновите страницу.",noResults:"Товары не найдены",checkoutTitle:"Оформление заказа",name:"Ваше имя",phone:"Номер телефона",address:"Адрес доставки",note:"Комментарий (необязательно)",sendOrder:"Отправить заявку",sending:"Отправляем...",orderHint:"Итоговую стоимость, сроки и оплату подтвердим в Telegram.",orderSent:"Заявка отправлена! Мы свяжемся с вами в Telegram.",orderError:"Не удалось отправить заявку. Попробуйте позже.",profileTitle:"Мой профиль",notTelegram:"Откройте магазин через Telegram, чтобы увидеть аккаунт.",username:"Имя пользователя",telegramId:"Telegram ID"},
+uz:{heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · Amerika — bir joyda",heroButton:"Mahsulotlarni ko‘rish",search:"Mahsulot qidirish...",categories:"Kategoriyalar",popular:"Mahsulotlar katalogi",all:"Barcha mahsulotlar",add:"Savatga",color:"Rangi",size:"O‘lcham",country:"Buyurtma mamlakati",chooseSize:"O‘lchamni tanlang",added:"Qo‘shildi",maxStock:"Mavjud emas",noDescription:"Tavsif yo‘q",home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",cartTitle:"Mening savatim",total:"Jami",empty:"Mahsulotlar yo‘q",emptyCart:"Savat bo‘sh",loading:"Yuklanmoqda...",error:"Yuklab bo‘lmadi. Sahifani yangilang.",noResults:"Mahsulot topilmadi",checkoutTitle:"Buyurtma berish",name:"Ismingiz",phone:"Telefon raqami",address:"Yetkazib berish manzili",note:"Izoh (ixtiyoriy)",sendOrder:"Buyurtma yuborish",sending:"Yuborilmoqda...",orderHint:"Yakuniy narx, muddat va to‘lov Telegram orqali kelishiladi.",orderSent:"Buyurtma yuborildi! Telegram orqali bog‘lanamiz.",orderError:"Buyurtma yuborilmadi. Keyinroq urinib ko‘ring.",profileTitle:"Mening profilim",notTelegram:"Profilni ko‘rish uchun do‘konni Telegram orqali oching.",username:"Foydalanuvchi nomi",telegramId:"Telegram ID"}
+};
+const $=id=>document.getElementById(id),t=()=>T[lang],money=v=>new Intl.NumberFormat("uz-UZ").format(Number(v)||0)+" so‘m";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const findProduct=id=>allProducts.find(p=>String(p.id)===String(id));
+const sizesOf=p=>SIZES.filter(s=>Number(p.sizes?.[s])>0);
+const stock=(p,size)=>size?Number(p.sizes?.[size]||0):(p.in_stock===false?0:999999);
+const countryLabel=key=>{const c=COUNTRIES.find(x=>x[0]===key);return c?(lang==="ru"?c[1]:c[2]):key};
+function openDrawer(id){$(id).classList.add("open")}function closeDrawer(id){$(id).classList.remove("open")}
+function goCatalog(){$("catalogTitle").scrollIntoView({behavior:"smooth"})}
+function applyLanguage(){document.documentElement.lang=lang;$("langBtn").textContent=lang==="ru"?"UZ":"RU";$("heroTitle").textContent=t().heroTitle;$("heroText").textContent=t().heroText;$("heroButton").textContent=t().heroButton;$("categoryTitle").textContent=t().categories;$("catalogTitle").textContent=t().popular;$("searchInput").placeholder=t().search;$("navHome").textContent=t().home;$("navCatalog").textContent=t().catalog;$("navCart").textContent=t().cart;$("navProfile").textContent=t().profile;$("cartTitle").textContent=t().cartTitle;$("profileTitle").textContent=t().profileTitle;renderCategories();renderProducts();renderCart();renderProduct()}
+function renderCategories(){const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];const b=(v,l)=>`<button class="cat ${activeCategory===v?"active":""}" data-cat="${esc(v)}" onclick="chooseCategory(this.dataset.cat)">${esc(l)}</button>`;$("categories").innerHTML=b("all",t().all)+names.map(n=>b(n,n)).join("")}
+function chooseCategory(v){activeCategory=v;renderCategories();renderProducts()}
+function renderProducts(){const box=$("products");if(loadState!=="ready"){box.innerHTML=`<div class="empty">${loadState==="error"?t().error:t().loading}</div>`;return}const q=$("searchInput").value.toLowerCase().trim();const list=allProducts.filter(p=>(activeCategory==="all"||p.category===activeCategory)&&`${p.name||""} ${p.category||""}`.toLowerCase().includes(q));box.innerHTML=list.length?list.map(p=>`<article class="product"><img src="${esc(p.image_url)}" alt="${esc(p.name)}" data-id="${esc(p.id)}" onclick="openProduct(this.dataset.id)" onerror="this.style.visibility='hidden'"><div class="product-info"><div class="product-name" data-id="${esc(p.id)}" onclick="openProduct(this.dataset.id)">${esc(p.name)}</div><div class="product-category">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><button class="add" data-id="${esc(p.id)}" onclick="addToCart(this.dataset.id)">${t().add}</button></div></article>`).join(""):`<div class="empty">${allProducts.length?t().noResults:t().empty}</div>`}
+async function loadProducts(){try{const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});if(error)throw error;allProducts=(data||[]).filter(p=>p.in_stock!==false);loadState="ready";syncCart()}catch(e){console.error(e);loadState="error"}renderCategories();renderProducts();renderCart()}
+function syncCart(){const clean={};for(const [key,it] of Object.entries(cart)){const p=findProduct(it.id);if(!p)continue;const q=Math.min(Number(it.quantity)||1,stock(p,it.size));if(q>0)clean[key]={...it,quantity:q}}cart=clean;saveCart()}
+function saveCart(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch{}}
+function openProduct(id){const p=findProduct(id);if(!p)return;openedId=id;const ss=sizesOf(p);selectedSize=ss.length===1?ss[0]:null;selectedColor=p.color||null;selectedCountry="china";renderProduct();openDrawer("productDrawer")}
+function renderProduct(){const p=findProduct(openedId);if(!p)return;const ss=sizesOf(p),colors=String(p.color||"").split(/[,;|]/).map(x=>x.trim()).filter(Boolean);$("detailName").textContent=p.name||"";$("detailContent").innerHTML=`<img class="detail-img" src="${esc(p.image_url)}" onerror="this.style.display='none'"><div class="price">${money(p.price)}</div><p class="detail-text">${esc(p.description||p.discription||t().noDescription)}</p>${colors.length?`<b>${t().color}:</b><div class="choice-row">${colors.map(c=>`<button class="choice ${selectedColor===c?"active":""}" data-v="${esc(c)}" onclick="selectColor(this.dataset.v)">${esc(c)}</button>`).join("")}</div>`:""}${ss.length?`<b>${t().size}:</b><div class="choice-row">${ss.map(s=>`<button class="size ${selectedSize===s?"active":""}" onclick="selectSize('${s}')">${s}</button>`).join("")}</div>`:""}<b>${t().country}:</b><div class="choice-row">${COUNTRIES.map(c=>`<button class="choice ${selectedCountry===c[0]?"active":""}" onclick="selectCountry('${c[0]}')">${lang==="ru"?c[1]:c[2]}</button>`).join("")}</div><button class="add" onclick="addFromProduct()">${t().add}</button>`}
+function selectSize(v){selectedSize=v;renderProduct()}function selectColor(v){selectedColor=v;renderProduct()}function selectCountry(v){selectedCountry=v;renderProduct()}
+function addToCart(id){const p=findProduct(id);if(!p)return;openProduct(id)}
+function addFromProduct(){const p=findProduct(openedId);if(!p)return;if(sizesOf(p).length&&!selectedSize){alert(t().chooseSize);return}const key=[p.id,selectedSize||"",selectedColor||"",selectedCountry].join("|");if(!cart[key])cart[key]={id:p.id,size:selectedSize,color:selectedColor,country:selectedCountry,quantity:0};if(cart[key].quantity>=stock(p,selectedSize)){alert(t().maxStock);return}cart[key].quantity++;saveCart();renderCart();closeDrawer("productDrawer");openDrawer("cartDrawer")}
+function changeQty(key,d){const it=cart[key],p=it&&findProduct(it.id);if(!p)return;it.quantity=Math.min(stock(p,it.size),it.quantity+d);if(it.quantity<=0)delete cart[key];saveCart();renderCart()}
+function renderCart(){if(loadState!=="ready"){$("cartItems").innerHTML=`<div class="status">${loadState==="error"?t().error:t().loading}</div>`;$("cartCount").textContent="0";$("checkoutForm").innerHTML="";return}let count=0,total=0;const rows=Object.entries(cart).map(([key,it])=>{const p=findProduct(it.id);if(!p)return"";count+=it.quantity;total+=Number(p.price)*it.quantity;return`<div class="cart-item"><img class="cart-thumb" src="${esc(p.image_url)}" onerror="this.style.display='none'"><div class="cart-main"><b>${esc(p.name)}</b><small>${t().color}: ${esc(it.color||"—")} · ${t().size}: ${esc(it.size||"—")} · ${t().country}: ${countryLabel(it.country)}</small><small>${money(p.price)} × ${it.quantity}</small><div class="qty"><button data-key="${esc(key)}" onclick="changeQty(this.dataset.key,-1)">−</button>${it.quantity}<button data-key="${esc(key)}" onclick="changeQty(this.dataset.key,1)">+</button></div></div></div>`}).join("");$("cartCount").textContent=count;$("cartItems").innerHTML=rows||`<div class="status">${t().emptyCart}</div>`;$("cartTotal").textContent=count?t().total+": "+money(total):"";$("checkoutForm").innerHTML=count?`<h3>${t().checkoutTitle}</h3><form id="orderForm" onsubmit="submitOrder(event)"><label class="field"><span>${t().name}</span><input name="customer_name" required maxlength="100" autocomplete="name"></label><label class="field"><span>${t().phone}</span><input name="phone" required type="tel" maxlength="30" autocomplete="tel"></label><label class="field"><span>${t().address}</span><textarea name="address" required maxlength="500"></textarea></label><label class="field"><span>${t().note}</span><textarea name="customer_note" maxlength="500"></textarea></label><p class="status">${t().orderHint}</p><button class="primary" id="sendOrderBtn" type="submit">${t().sendOrder}</button></form>`:""}
+async function submitOrder(ev){ev.preventDefault();const form=ev.target;if(!Object.keys(cart).length)return;const btn=$("sendOrderBtn");btn.disabled=true;btn.textContent=t().sending;const fd=new FormData(form);const user=tg?.initDataUnsafe?.user;const items=Object.values(cart).map(it=>{const p=findProduct(it.id);return{product_id:p.id,quantity:it.quantity,price:Number(p.price),selected_color:it.color||null,selected_size:it.size||null,origin_country:it.country}});const payload={action:"create_order",initData:tg?.initData||"",customer_name:String(fd.get("customer_name")).trim(),phone:String(fd.get("phone")).trim(),address:String(fd.get("address")).trim(),customer_note:String(fd.get("customer_note")||"").trim(),telegram_user_id:user?.id||null,telegram_username:user?.username||null,items};try{const {data,error}=await db.functions.invoke("bright-responder",{body:payload});if(error)throw error;if(!data||data.success!==true)throw new Error(data?.error||"Order rejected");cart={};saveCart();renderCart();alert(t().orderSent);closeDrawer("cartDrawer")}catch(e){console.error("Order submit failed:",e);alert(t().orderError);btn.disabled=false;btn.textContent=t().sendOrder}}
+function openProfile(){const user=tg?.initDataUnsafe?.user;if(!user){$("profileContent").innerHTML=`<div class="profile-card">${t().notTelegram}</div>`}else{const name=[user.first_name,user.last_name].filter(Boolean).join(" ");$("profileContent").innerHTML=`<div class="profile-card"><div class="avatar">${user.photo_url?`<img src="${esc(user.photo_url)}">`:"♙"}</div><h3>${esc(name||"Telegram user")}</h3><div class="profile-detail"><b>${t().username}:</b> ${esc(user.username?"@"+user.username:"—")}</div><div class="profile-detail"><b>${t().telegramId}:</b> ${esc(user.id)}</div></d
