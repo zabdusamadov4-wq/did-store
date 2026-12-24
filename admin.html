@@ -3,375 +3,326 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b16">
 <title>BEK STORE — Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --bg:#071b16;
+  --panel:#102a21;
+  --panel2:#17372b;
+  --gold:#dfbd79;
+  --text:#f5f2e9;
+  --muted:#a8b9af;
+  --line:#29483a;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:#202124;font-family:Arial,sans-serif}
-header{background:#171717;color:white;padding:20px;font-size:22px;font-weight:bold}
-main{max-width:900px;margin:25px auto;padding:16px}
-.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px #0000000c}
-h2{font-size:19px;margin-top:0}
-input,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
-textarea{min-height:75px}
-button{background:#171717;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.secondary{background:#e9e9e9;color:#222}
-.danger{background:#c93636}
-.hidden{display:none!important}
-.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
-.product img{width:75px;height:75px;object-fit:cover;border-radius:9px;background:#eee}
-.product-info{flex:1;min-width:0}
-.product-info strong{display:block;overflow-wrap:anywhere}
-.product-actions{display:flex;gap:6px}
-.product-actions button{width:auto;padding:9px;font-size:12px}
-#message{padding:10px;color:#444;white-space:pre-wrap}
-label{display:block;margin-top:10px;font-size:14px}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#091f18;border-right:1px solid var(--line);
+  padding:24px 15px;flex-shrink:0;
+}
+.logo{font-size:23px;font-weight:800;color:var(--gold)}
+.sublogo{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+.nav{margin-top:35px;display:grid;gap:8px}
+.nav button{
+  border:0;background:transparent;color:var(--muted);
+  text-align:left;padding:14px;border-radius:12px;
+}
+.nav button.active,.nav button:hover{
+  background:var(--panel2);color:var(--gold);
+}
+.main{flex:1;min-width:0;padding:25px}
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:27px;
+}
+h1{font-size:25px;margin:0}
+.muted{color:var(--muted);font-size:13px}
+.admin-label{
+  border:1px solid var(--line);padding:9px 13px;
+  border-radius:30px;color:var(--gold);font-size:12px;
+}
+.page{display:none}
+.page.active{display:block}
+.cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+}
+.card,.box{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:19px;margin-bottom:15px;
+}
+.card .number{font-size:27px;font-weight:700;margin-top:13px}
+.card .label{color:var(--muted);font-size:13px}
+.section-title{font-size:19px;margin:8px 0 17px}
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
+}
+.field{display:grid;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;color:var(--muted)}
+input,textarea,select{
+  width:100%;background:#091f18;color:white;
+  border:1px solid var(--line);border-radius:10px;
+  padding:12px;outline:none;
+}
+textarea{min-height:85px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.btn{
+  border:0;border-radius:10px;padding:12px 17px;
+  background:var(--gold);color:#17251d;font-weight:700;
+}
+.btn.secondary{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.notice{
+  border:1px solid #79633b;background:#30291b;
+  color:#f0d69e;border-radius:12px;padding:13px;
+  font-size:13px;line-height:1.5;margin-bottom:17px;
+}
+.preview{
+  background:#0d281f;border:1px dashed var(--gold);
+  border-radius:15px;padding:22px;text-align:center;
+}
+.preview h2{color:var(--gold)}
+.mobile-nav{display:none}
+@media(max-width:750px){
+  .app{display:block;padding-bottom:72px}
+  .sidebar{display:none}
+  .main{padding:18px 14px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    background:#091f18;border-top:1px solid var(--line);
+    justify-content:space-around;padding:9px 3px;
+    z-index:5;
+  }
+  .mobile-nav button{
+    background:none;border:0;color:var(--muted);
+    font-size:11px;padding:7px 3px;
+  }
+  .mobile-nav button.active{color:var(--gold)}
+}
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">BEK STORE</div>
+  <div class="sublogo">ADMINISTRATION PANEL</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">⌂ Главная</button>
+    <button data-page="products">▣ Одежда</button>
+    <button data-page="orders">▤ Заказы</button>
+    <button data-page="stock">▦ Размеры и склад</button>
+    <button data-page="editor">✎ Редактор сайта</button>
+    <button data-page="preview">◉ Предпросмотр</button>
+  </nav>
+</aside>
 
-<header>BEK STORE — ADMIN PANEL</header>
+<main class="main">
+<header class="top">
+  <div>
+    <h1 id="pageTitle">Главная панель</h1>
+    <div class="muted">Управление магазином BEK STORE</div>
+  </div>
+  <div class="admin-label">● ПАНЕЛЬ ПРОДАВЦА</div>
+</header>
 
-<main>
-<div id="message">Загрузка...</div>
-
-<section id="login" class="card hidden">
-<h2>Вход администратора</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Пароль">
-<button id="loginBtn">Войти</button>
+<section class="page active" id="dashboard">
+  <div class="notice">
+    Это начальный интерфейс. Подключение базы и проверка прав продавца
+    будут выполнены следующим этапом.
+  </div>
+  <div class="cards">
+    <div class="card"><div class="label">Одежда в каталоге</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
+    <div class="card"><div class="label">Новые заказы</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
+    <div class="card"><div class="label">Остатки на складе</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
+  </div>
+  <div class="box">
+    <h2 class="section-title">Добро пожаловать в BEK STORE</h2>
+    <p class="muted">Здесь будет находиться управление онлайн-магазином одежды.</p>
+  </div>
 </section>
 
-<section id="dashboard" class="hidden">
+<section class="page" id="products">
+  <div class="notice">
+    Форма пока является макетом. Сохранение товаров заработает
+    после безопасного подключения Supabase.
+  </div>
+  <div class="box">
+    <h2 class="section-title">Добавить одежду</h2>
+    <form id="productForm">
+      <div class="form-grid">
+        <div class="field">
+          <label>Название одежды</label>
+          <input id="name" placeholder="Например, Мужская футболка" required>
+        </div>
+        <div class="field">
+          <label>Цена (UZS)</label>
+          <input id="price" type="number" min="0" placeholder="150000" required>
+        </div>
+        <div class="field">
+          <label>Категория</label>
+          <select id="category">
+            <option>Мужская одежда</option>
+            <option>Женская одежда</option>
+            <option>Детская одежда</option>
+            <option>Обувь</option>
+            <option>Аксессуары</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Цвет</label>
+          <input id="color" placeholder="Чёрный, белый...">
+        </div>
+        <div class="field full">
+          <label>Описание</label>
+          <textarea id="description" placeholder="Описание модели, материал..."></textarea>
+        </div>
+        <div class="field full">
+          <label>Фотография одежды</label>
+          <input id="photo" type="file" accept="image/*">
+        </div>
+        <div class="field">
+          <label>Размер S — количество</label>
+          <input type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Размер M — количество</label>
+          <input type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Размер L — количество</label>
+          <input type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Размер XL — количество</label>
+          <input type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Размер XXL — количество</label>
+          <input type="number" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Подготовить товар</button>
+        <button class="btn secondary" type="reset">Очистить форму</button>
+      </div>
+    </form>
+  </div>
+</section>
 
-<div class="card">
-<h2 id="formTitle">Добавить товар</h2>
-<input id="name" placeholder="Название товара">
-<textarea id="description" placeholder="Описание товара"></textarea>
-<input id="price" type="number" min="0" placeholder="Цена в сумах">
-<input id="category" placeholder="Категория">
-<label>Фотография товара</label>
-<input id="photo" type="file" accept="image/*">
-<label>
-<input id="stock" type="checkbox" checked style="width:auto">
-Товар в наличии
-</label>
-<button id="saveBtn">Сохранить товар</button>
-<button id="cancelBtn" class="secondary hidden">Отмена редактирования</button>
-</div>
+<section class="page" id="orders">
+  <div class="box">
+    <h2 class="section-title">Заказы покупателей</h2>
+    <p class="muted">После подключения таблицы заказов здесь появятся заказы, их состав и статусы.</p>
+  </div>
+</section>
 
-<div class="card">
-<h2>Товары магазина</h2>
-<div id="products">Загрузка товаров...</div>
-</div>
+<section class="page" id="stock">
+  <div class="box">
+    <h2 class="section-title">Размеры и склад</h2>
+    <p class="muted">Здесь будет управление количеством одежды отдельно по каждому размеру и цвету.</p>
+  </div>
+</section>
 
-<button id="logoutBtn" class="secondary">Выйти из аккаунта</button>
+<section class="page" id="editor">
+  <div class="box">
+    <h2 class="section-title">Редактор сайта</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Название магазина</label>
+        <input id="siteName" value="BEK STORE">
+      </div>
+      <div class="field">
+        <label>Текст главного баннера</label>
+        <input id="bannerText" placeholder="Новая коллекция">
+      </div>
+      <div class="field full">
+        <label>Текст приветствия</label>
+        <textarea id="welcomeText" placeholder="Добро пожаловать в наш магазин"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="updatePreview">Обновить предпросмотр</button>
+    </div>
+    <p class="muted">Публикация изменений появится после подключения настроек сайта к Supabase.</p>
+  </div>
+</section>
+
+<section class="page" id="preview">
+  <div class="box">
+    <h2 class="section-title">Предпросмотр магазина</h2>
+    <div class="preview">
+      <h2 id="previewName">BEK STORE</h2>
+      <h3 id="previewBanner">Новая коллекция</h3>
+      <p id="previewWelcome">Добро пожаловать в наш магазин одежды</p>
+      <p class="muted">Предварительный вид — пока без публикации.</p>
+    </div>
+  </div>
 </section>
 </main>
+</div>
+
+<nav class="mobile-nav">
+  <button class="active" data-page="dashboard">⌂<br>Главная</button>
+  <button data-page="products">▣<br>Одежда</button>
+  <button data-page="orders">▤<br>Заказы</button>
+  <button data-page="editor">✎<br>Сайт</button>
+</nav>
 
 <script>
-const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-const BUCKET = "product-images";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
-
-let editingId = null;
-let adminUser = null;
-
-function message(text) {
-  $("message").textContent = text;
-}
-
-function showLogin() {
-  $("login").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-}
-
-function showDashboard() {
-  $("login").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-}
-
-async function checkAdmin(user) {
-  const {data,error} = await db
-    .from("admins")
-    .select("user_id")
-    .eq("user_id",user.id)
-    .maybeSingle();
-
-  if(error) throw error;
-  return !!data;
-}
-
-async function checkSession() {
-  try {
-    const {data,error} = await db.auth.getSession();
-    if(error) throw error;
-
-    const user = data.session?.user;
-
-    if(!user) {
-      showLogin();
-      message("Войдите в аккаунт администратора.");
-      return;
-    }
-
-    const allowed = await checkAdmin(user);
-
-    if(!allowed) {
-      await db.auth.signOut();
-      showLogin();
-      message("У этого аккаунта нет прав администратора.");
-      return;
-    }
-
-    adminUser = user;
-    showDashboard();
-    message("Вы вошли как администратор.");
-    await loadProducts();
-
-  } catch(error) {
-    message("Ошибка: " + error.message);
-  }
-}
-
-$("loginBtn").onclick = async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if(!email || !password) {
-    message("Введите Email и пароль.");
-    return;
-  }
-
-  $("loginBtn").disabled = true;
-  message("Выполняется вход...");
-
-  try {
-    const {error} = await db.auth.signInWithPassword({
-      email,password
-    });
-
-    if(error) throw error;
-    await checkSession();
-
-  } catch(error) {
-    message("Ошибка входа: " + error.message);
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+const titles = {
+  dashboard:"Главная панель",
+  products:"Управление одеждой",
+  orders:"Заказы покупателей",
+  stock:"Размеры и склад",
+  editor:"Редактор сайта",
+  preview:"Предпросмотр магазина"
 };
 
-async function uploadPhoto(file) {
-  const ext = file.name.split(".").pop().toLowerCase();
-  const safeExt = /^[a-z0-9]+$/.test(ext) ? ext : "jpg";
-  const path = "products/" + crypto.randomUUID() + "." + safeExt;
-
-  const {error} = await db.storage
-    .from(BUCKET)
-    .upload(path,file,{upsert:false});
-
-  if(error) throw error;
-
-  const {data} = db.storage
-    .from(BUCKET)
-    .getPublicUrl(path);
-
-  return data.publicUrl;
-}
-
-$("saveBtn").onclick = async () => {
-  const name = $("name").value.trim();
-  const description = $("description").value.trim();
-  const price = Number($("price").value);
-  const category = $("category").value.trim();
-  const file = $("photo").files[0];
-
-  if(!name || !Number.isFinite(price) || price <= 0 || !category) {
-    message("Заполните название, категорию и правильную цену.");
-    return;
-  }
-
-  $("saveBtn").disabled = true;
-  message("Сохраняем товар...");
-
-  try {
-    let image_url = null;
-
-    if(file) {
-      if(!file.type.startsWith("image/")) {
-        throw new Error("Выберите файл изображения.");
-      }
-      image_url = await uploadPhoto(file);
-    }
-
-    const product = {
-      name,
-      description,
-      price,
-      category,
-      in_stock: $("stock").checked
-    };
-
-    if(image_url) product.image_url = image_url;
-
-    let result;
-
-    if(editingId) {
-      result = await db.from("products")
-        .update(product)
-        .eq("id",editingId);
-    } else {
-      if(!image_url) {
-        throw new Error("Добавьте фотографию товара.");
-      }
-      result = await db.from("products").insert(product);
-    }
-
-    if(result.error) throw result.error;
-
-    resetForm();
-    await loadProducts();
-    message("Товар успешно сохранён!");
-
-  } catch(error) {
-    message("Ошибка сохранения: " + error.message);
-  } finally {
-    $("saveBtn").disabled = false;
-  }
-};
-
-async function loadProducts() {
-  $("products").textContent = "Загрузка...";
-
-  const {data,error} = await db
-    .from("products")
-    .select("*");
-
-  if(error) {
-    $("products").textContent = "Ошибка: " + error.message;
-    return;
-  }
-
-  $("products").replaceChildren();
-
-  if(!data || data.length === 0) {
-    $("products").textContent = "Товаров пока нет.";
-    return;
-  }
-
-  data.forEach(product => {
-    const item = document.createElement("div");
-    item.className = "product";
-
-    if(product.image_url) {
-      const img = document.createElement("img");
-      img.src = product.image_url;
-      img.alt = product.name || "Товар";
-      item.append(img);
-    }
-
-    const info = document.createElement("div");
-    info.className = "product-info";
-
-    const title = document.createElement("strong");
-    title.textContent = product.name;
-
-    const details = document.createElement("div");
-    details.textContent =
-      Number(product.price).toLocaleString("ru-RU") +
-      " сум · " + (product.in_stock ? "В наличии" : "Нет в наличии");
-
-    info.append(title,details);
-
-    const actions = document.createElement("div");
-    actions.className = "product-actions";
-
-    const edit = document.createElement("button");
-    edit.textContent = "Изменить";
-    edit.onclick = () => editProduct(product);
-
-    const remove = document.createElement("button");
-    remove.textContent = "Удалить";
-    remove.className = "danger";
-    remove.onclick = () => deleteProduct(product.id);
-
-    actions.append(edit,remove);
-    item.append(info,actions);
-    $("products").append(item);
+function showPage(page){
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.toggle("active",el.id===page);
   });
+  document.querySelectorAll("[data-page]").forEach(el=>{
+    el.classList.toggle("active",el.dataset.page===page);
+  });
+  document.getElementById("pageTitle").textContent=titles[page];
+  window.scrollTo(0,0);
 }
 
-function editProduct(product) {
-  editingId = product.id;
-
-  $("name").value = product.name || "";
-  $("description").value = product.description || "";
-  $("price").value = product.price || "";
-  $("category").value = product.category || "";
-  $("stock").checked = !!product.in_stock;
-
-  $("photo").value = "";
-  $("formTitle").textContent = "Изменить товар";
-  $("saveBtn").textContent = "Сохранить изменения";
-  $("cancelBtn").classList.remove("hidden");
-
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function deleteProduct(id) {
-  if(!confirm("Удалить этот товар?")) return;
-
-  const {error} = await db.from("products")
-    .delete()
-    .eq("id",id);
-
-  if(error) {
-    message("Ошибка удаления: " + error.message);
-    return;
-  }
-
-  message("Товар удалён.");
-  await loadProducts();
-}
-
-function resetForm() {
-  editingId = null;
-  $("name").value = "";
-  $("description").value = "";
-  $("price").value = "";
-  $("category").value = "";
-  $("photo").value = "";
-  $("stock").checked = true;
-  $("formTitle").textContent = "Добавить товар";
-  $("saveBtn").textContent = "Сохранить товар";
-  $("cancelBtn").classList.add("hidden");
-}
-
-$("cancelBtn").onclick = resetForm;
-
-$("logoutBtn").onclick = async () => {
-  await db.auth.signOut();
-  adminUser = null;
-  showLogin();
-  message("Вы вышли из аккаунта.");
-};
-
-db.auth.onAuthStateChange((event) => {
-  if(event === "SIGNED_OUT") {
-    showLogin();
-  }
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    showPage(button.dataset.page);
+  });
 });
 
-checkSession();
+document.getElementById("productForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  alert("Форма готова. Сначала подключим безопасное сохранение через Supabase.");
+});
+
+document.getElementById("updatePreview").addEventListener("click",()=>{
+  document.getElementById("previewName").textContent=
+    document.getElementById("siteName").value || "BEK STORE";
+  document.getElementById("previewBanner").textContent=
+    document.getElementById("bannerText").value || "Новая коллекция";
+  document.getElementById("previewWelcome").textContent=
+    document.getElementById("welcomeText").value || "Добро пожаловать в наш магазин одежды";
+  showPage("preview");
+});
 </script>
 </body>
 </html>
