@@ -1,363 +1,258 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071b16">
-  <title>BEK STORE</title>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #061711;
-      --bg-soft: #0a2119;
-      --panel: #10291f;
-      --panel-2: #153629;
-      --gold: #d8b66a;
-      --gold-light: #f2d995;
-      --text: #f8f3e7;
-      --muted: #b5c0b5;
-      --line: rgba(216,182,106,.23);
-      --danger: #ff9b91;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 8% 0%, rgba(36,104,69,.28), transparent 35%),
-        radial-gradient(ellipse at 95% 20%, rgba(181,139,61,.10), transparent 30%),
-        var(--bg);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    }
-    button, input, textarea { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: .55; }
-    .page-shell { width: min(1180px, 100%); margin: 0 auto; padding-bottom: calc(92px + var(--safe-bottom)); }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 5%;
-      background: rgba(5,20,14,.92);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(16px);
-    }
-    .brand { font-size: 21px; font-weight: 950; letter-spacing: 1.4px; white-space: nowrap; }
-    .brand span { color: var(--gold); }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-button, .lang-button {
-      min-height: 40px; border: 1px solid var(--line); border-radius: 13px;
-      color: var(--text); background: var(--panel); padding: 8px 12px;
-    }
-    .lang-button { color: var(--gold-light); font-weight: 800; }
-    .hero {
-      position: relative; isolation: isolate; overflow: hidden;
-      width: 92%; min-height: 245px; margin: 20px auto 25px;
-      padding: 27px 23px; border: 1px solid rgba(242,217,149,.34);
-      border-radius: 24px;
-      background:
-        radial-gradient(circle at 85% 12%, rgba(242,217,149,.18), transparent 24%),
-        linear-gradient(120deg, #0c3525 0%, #12432e 54%, #092219 100%);
-      box-shadow: 0 18px 48px rgba(0,0,0,.23), inset 0 0 40px rgba(216,182,106,.06);
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    .hero::before, .hero::after {
-      content: "✦  ·  ✧  ·  ✦"; position: absolute; z-index: -1;
-      color: rgba(242,217,149,.55); letter-spacing: 12px; white-space: nowrap;
-      font-size: 18px; animation: twinkle 3.5s ease-in-out infinite alternate;
-    }
-    .hero::before { top: 18px; right: 12px; }
-    .hero::after { bottom: 18px; left: 18px; opacity: .6; }
-    .tree { position: absolute; z-index: -1; right: 5%; bottom: -12px; font-size: clamp(75px, 19vw, 145px); opacity: .24; filter: drop-shadow(0 0 12px rgba(242,217,149,.22)); }
-    .tree.small { right: 27%; bottom: 0; font-size: clamp(43px, 11vw, 76px); opacity: .15; }
-    .hero-kicker { color: var(--gold-light); font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
-    .hero h1 { max-width: 650px; margin: 10px 0 9px; font-size: clamp(27px, 6vw, 43px); line-height: 1.08; }
-    .hero p { max-width: 510px; margin: 0 0 19px; color: #d8e1d8; line-height: 1.5; font-size: 14px; }
-    .gold-button {
-      width: max-content; max-width: 100%; border: 0; border-radius: 12px;
-      padding: 12px 18px; color: #182016; font-weight: 900;
-      background: linear-gradient(135deg, #f1d995, #c59b4e);
-      box-shadow: 0 7px 22px rgba(197,155,78,.19);
-    }
-    main { width: 92%; margin: 0 auto; }
-    .search-wrap {
-      display: flex; align-items: center; gap: 10px; margin: 18px 0 22px;
-      padding: 0 14px; border: 1px solid var(--line); border-radius: 14px;
-      background: rgba(16,41,31,.9);
-    }
-    .search-wrap input { width: 100%; min-width: 0; padding: 14px 0; border: 0; outline: 0; color: var(--text); background: transparent; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 23px 0 13px; }
-    h2 { margin: 0; font-size: 19px; }
-    .section-note { color: var(--muted); font-size: 12px; }
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 9px; scrollbar-width: thin; }
-    .category-chip {
-      flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px;
-      padding: 9px 14px; color: var(--muted); background: var(--panel);
-    }
-    .category-chip.active { color: #1c2118; border-color: var(--gold); background: var(--gold); font-weight: 800; }
-    .products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-    .product-card { overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(160deg, #112b20, #0b2118); }
-    .product-image-wrap { position: relative; background: #18372a; aspect-ratio: 1/1; overflow: hidden; }
-    .product-image { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
-    .country-tag {
-      position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px);
-      padding: 5px 8px; border: 1px solid rgba(242,217,149,.3); border-radius: 999px;
-      color: var(--gold-light); background: rgba(4,18,12,.82); font-size: 10px; font-weight: 800;
-    }
-    .product-info { padding: 11px; }
-    .product-name { min-height: 36px; font-size: 13px; font-weight: 750; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
-    .product-category { margin-top: 5px; color: var(--muted); font-size: 11px; }
-    .product-price { margin: 9px 0 10px; color: var(--gold-light); font-size: 15px; font-weight: 900; }
-    .primary-button {
-      width: 100%; border: 1px solid rgba(242,217,149,.28); border-radius: 10px;
-      padding: 10px 8px; color: #1c2118; background: linear-gradient(135deg,#f0d58d,#c69d53); font-weight: 900; font-size: 12px;
-    }
-    .empty-state { grid-column: 1/-1; padding: 32px 12px; color: var(--muted); text-align: center; line-height: 1.5; }
-    .bottom-nav {
-      position: fixed; z-index: 25; left: 0; bottom: 0; width: 100%;
-      display: flex; justify-content: space-around; gap: 4px;
-      padding: 10px 5px calc(10px + var(--safe-bottom));
-      border-top: 1px solid var(--line); background: rgba(5,20,14,.96); backdrop-filter: blur(15px);
-    }
-    .bottom-nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 58px; border: 0; color: var(--muted); background: transparent; font-size: 11px; }
-    .bottom-nav strong { color: var(--gold-light); font-size: 19px; }
-    .drawer {
-      display: none; position: fixed; z-index: 40; inset: 0; align-items: flex-end; justify-content: center;
-      padding-top: 30px; background: rgba(0,0,0,.68);
-    }
-    .drawer.open { display: flex; }
-    .drawer-panel {
-      width: min(560px,100%); max-height: 92%; overflow-y: auto;
-      padding: 18px 18px calc(22px + var(--safe-bottom));
-      border: 1px solid var(--line); border-bottom: 0; border-radius: 23px 23px 0 0;
-      background: #0a2118; box-shadow: 0 -15px 50px rgba(0,0,0,.35);
-    }
-    .drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .drawer-header h2 { color: var(--gold-light); }
-    .close-button { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: var(--panel); font-size: 22px; }
-    .cart-row { display: grid; grid-template-columns: 66px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .cart-thumb { width: 66px; height: 66px; border-radius: 11px; object-fit: cover; background: var(--panel-2); }
-    .cart-name { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
-    .cart-meta { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-    .qty-control { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
-    .qty-control button { width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--panel-2); }
-    .qty-control span { min-width: 15px; text-align: center; font-size: 12px; }
-    .cart-line-price { color: var(--gold-light); font-size: 12px; font-weight: 800; white-space: nowrap; }
-    .cart-total { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0; color: var(--gold-light); font-size: 18px; font-weight: 900; }
-    .form-field { display: block; margin: 12px 0; }
-    .form-field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
-    .form-field input, .form-field textarea {
-      width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: none;
-      padding: 12px; color: var(--text); background: #102b20;
-    }
-    .form-field textarea { min-height: 76px; resize: vertical; }
-    .form-field select {
-      width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: none;
-      padding: 12px; color: var(--text); background: #102b20;
-    }
-    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--gold); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .muted-text { color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .notice { margin: 12px 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: rgba(16,41,31,.75); font-size: 12px; line-height: 1.5; }
-    .notice.error { color: var(--danger); border-color: rgba(255,155,145,.35); }
-    .detail-image { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 14px; background: #17382a; }
-    .detail-description { color: #d3ddd3; white-space: pre-line; line-height: 1.55; font-size: 13px; overflow-wrap: anywhere; }
-    .option-title { margin: 15px 0 8px; color: var(--muted); font-size: 12px; }
-    .option-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .option-button { min-width: 43px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--panel); }
-    .option-button.selected { color: #1b2118; border-color: var(--gold); background: var(--gold); font-weight: 900; }
-    .profile-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
-    .avatar { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 12px; overflow: hidden; border-radius: 50%; background: var(--panel-2); font-size: 26px; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .profile-name { margin-bottom: 8px; font-size: 18px; font-weight: 900; }
-    .profile-detail { padding: 11px 0; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
-    .footer-note { padding: 22px 5%; color: #829387; text-align: center; font-size: 11px; }
-    @keyframes twinkle { from { opacity: .35; } to { opacity: .9; } }
-    @media (min-width: 650px) {
-      .products { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-      .hero { min-height: 290px; padding: 38px; }
-      .product-info { padding: 14px; }
-    }
-    @media (min-width: 900px) { .products { grid-template-columns: repeat(4,minmax(0,1fr)); } }
-    @media (max-width: 380px) {
-      .brand { font-size: 18px; }
-      .topbar { padding-left: 4%; padding-right: 4%; }
-      .hero, main { width: 94%; }
-      .form-grid { grid-template-columns: 1fr; gap: 0; }
-      .cart-row { grid-template-columns: 54px minmax(0,1fr) auto; gap: 8px; }
-      .cart-thumb { width: 54px; height: 54px; }
-    }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation: none !important; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b211a">
+<title>BEK STORE — Новогодняя коллекция</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b211a;--bg2:#113026;--bg3:#184033;--gold:#d4af37;--gold2:#f3d98b;--gold3:#9e7f1b;--cream:#f7f3e8;--muted:#c6c9bd;--line:rgba(212,175,55,.28);--shadow:0 18px 55px rgba(0,0,0,.28);--serif:"Cormorant Garamond",Georgia,serif;--sans:"Montserrat",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#24513d 0,#0b211a 48%,#071710 100%);color:var(--cream);font-family:var(--sans);font-size:14px;line-height:1.55;min-height:100vh}body.lock{overflow:hidden}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}a{color:inherit}.snow-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}.flake{position:absolute;top:-15px;color:rgba(243,217,139,.5);font-size:10px;animation:fall linear infinite;text-shadow:0 0 8px rgba(243,217,139,.3)}@keyframes fall{to{transform:translate3d(25px,110vh,0) rotate(260deg)}}@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes shine{0%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(230%) skewX(-20deg)}}@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+.container{width:min(1200px,calc(100% - 40px));margin:auto}.topline{height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),var(--gold),transparent)}header{position:sticky;top:0;z-index:15;background:rgba(7,23,16,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.header-inner{min-height:82px;display:flex;align-items:center;gap:22px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-width:max-content}.brand-mark{width:39px;height:44px;color:var(--gold2);filter:drop-shadow(0 0 9px rgba(212,175,55,.25))}.brand-name{font-family:var(--serif);font-size:27px;line-height:1;font-weight:700;letter-spacing:1.4px}.brand-sub{display:block;color:var(--gold2);font-size:8px;letter-spacing:3px;margin-top:5px}.search-wrap{position:relative;flex:1;max-width:440px;margin-left:auto}.search-wrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--gold2)}.search{width:100%;height:43px;border:1px solid var(--line);border-radius:30px;background:#102b21;color:var(--cream);padding:0 18px 0 43px}.search::placeholder{color:#aab6a9}.header-actions{display:flex;align-items:center;gap:12px}.lang-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:30px;background:#102b21}.lang-btn{border:0;background:transparent;color:#c3c9bf;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:700}.lang-btn.active{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17251b}.cart-trigger{height:43px;border:1px solid var(--gold3);border-radius:25px;padding:0 16px;background:linear-gradient(135deg,#183c2e,#10271e);color:var(--cream);display:flex;align-items:center;gap:9px;font-weight:600}.cart-trigger svg{color:var(--gold2)}.cart-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:var(--gold);color:#15251b;font-size:10px;font-weight:700}
+.hero{position:relative;overflow:hidden;padding:76px 0 82px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 80% 40%,rgba(43,92,67,.55),transparent 48%),linear-gradient(110deg,rgba(11,33,26,.2),rgba(24,64,51,.18))}.hero:before,.hero:after{content:"✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";position:absolute;color:rgba(212,175,55,.22);letter-spacing:18px;white-space:nowrap;font-size:17px;pointer-events:none}.hero:before{top:22px;left:8%}.hero:after{bottom:18px;right:7%}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px}.eyebrow{color:var(--gold2);text-transform:uppercase;letter-spacing:4px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:12px}.eyebrow:before{content:"";width:34px;height:1px;background:var(--gold)}h1,h2,h3,p{margin-top:0}.hero h1{font:600 clamp(48px,7vw,82px)/.92 var(--serif);letter-spacing:-1px;margin:22px 0;color:var(--cream);max-width:650px}.hero h1 span{color:var(--gold2);font-style:italic}.hero-copy{max-width:490px;color:#d1d7cb;font-size:13px;line-height:1.9;margin-bottom:27px}.gold-button{position:relative;overflow:hidden;border:1px solid var(--gold2);border-radius:30px;padding:14px 25px;background:linear-gradient(110deg,#9e7f1b,#e4c45e,#b08b25);color:#17251b;font-weight:700;font-size:11px;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 8px 25px rgba(212,175,55,.18);transition:transform .2s,box-shadow .2s}.gold-button:after{content:"";position:absolute;top:-30%;left:0;width:35%;height:160%;background:rgba(255,255,255,.38);filter:blur(9px);transform:translateX(-130%) skewX(-20deg)}.gold-button:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(212,175,55,.28)}.gold-button:hover:after{animation:shine .8s}.hero-art{position:relative;display:grid;place-items:center;min-height:300px}.hero-halo{position:absolute;width:290px;height:290px;border:1px solid rgba(212,175,55,.3);border-radius:50%;box-shadow:0 0 0 18px rgba(212,175,55,.025),0 0 0 38px rgba(212,175,55,.02)}.hero-tree{width:min(300px,85%);height:310px;position:relative;z-index:1;filter:drop-shadow(0 15px24px rgba(0,0,0,.35))}.hero-star{position:absolute;top:20px;right:20%;color:var(--gold2);font-size:23px;animation:glow 3s infinite}
+.section{padding:62px 0}.section-heading{text-align:center;margin-bottom:27px}.section-heading .eyebrow{justify-content:center}.section-heading h2{font:600 clamp(36px,5vw,50px)/1 var(--serif);margin:13px 0 8px}.section-heading p{color:var(--muted);font-size:12px}.category-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 30px}.chip{border:1px solid var(--line);border-radius:25px;padding:9px 17px;background:rgba(17,48,38,.7);color:#d8ddcf;font-size:11px;transition:.2s}.chip:hover,.chip.active{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:var(--gold2);color:#17251b;font-weight:700}.catalog-meta{display:flex;justify-content:space-between;align-items:center;color:#aeb9ad;font-size:11px;margin-bottom:15px}.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}.product-card{background:linear-gradient(155deg,rgba(25,63,49,.96),rgba(12,34,26,.98));border:1px solid rgba(212,175,55,.18);border-radius:15px;overflow:hidden;box-shadow:0 9px 28px rgba(0,0,0,.15);animation:fadeUp .5s both;transition:transform .25s,border-color .25s}.product-card:hover{transform:translateY(-5px);border-color:rgba(243,217,139,.55)}.product-photo{height:210px;position:relative;overflow:hidden;background:linear-gradient(135deg,#263e33,#b4a27b)}.product-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.product-card:hover .product-photo img{transform:scale(1.045)}.country-badge{position:absolute;top:12px;left:12px;background:rgba(7,23,16,.84);border:1px solid rgba(243,217,139,.45);border-radius:20px;padding:5px 9px;color:var(--gold2);font-size:9px;font-weight:700;backdrop-filter:blur(6px)}.product-body{padding:15px}.product-title{font:600 22px/1.05 var(--serif);margin:0 0 7px}.product-desc{min-height:34px;color:#bfc9bd;font-size:10px;line-height:1.65;margin-bottom:11px}.product-spec{font-size:9px;color:#9eac9e;margin-bottom:12px}.option-label{display:block;color:var(--gold2);font-size:9px;text-transform:uppercase;letter-spacing:1px;margin:10px 0 7px}.swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swatch{width:19px;height:19px;border:2px solid rgba(247,243,232,.35);border-radius:50%;padding:0;position:relative}.swatch.selected{outline:1px solid var(--gold2);outline-offset:3px}.swatch:after{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(255,255,255,.25)}.swatch-name{font-size:9px;color:#c5cdbf;margin-left:2px}.sizes{display:flex;gap:5px;flex-wrap:wrap}.size-btn{min-width:30px;height:27px;padding:0 7px;border-radius:6px;border:1px solid rgba(212,175,55,.24);background:#102a20;color:#dce2d7;font-size:9px}.size-btn.selected{background:var(--gold);border-color:var(--gold2);color:#14251b;font-weight:700}.size-btn:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}.price{font-size:15px;font-weight:700;color:var(--gold2);white-space:nowrap}.add-btn{border:1px solid var(--gold3);background:rgba(212,175,55,.1);color:var(--gold2);border-radius:22px;padding:9px 12px;font-size:9px;font-weight:700;white-space:nowrap;transition:.2s}.add-btn:hover{background:var(--gold);color:#17251b}.empty-state{grid-column:1/-1;text-align:center;padding:45px 15px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.benefits{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(17,48,38,.45);padding:27px 0}.benefit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.benefit{text-align:center}.benefit-icon{font-size:22px;color:var(--gold2);margin-bottom:5px}.benefit strong{display:block;font:600 20px var(--serif)}.benefit span{font-size:10px;color:var(--muted)}
+footer{padding:35px 0 25px;text-align:center;color:#aeb8ab;font-size:10px;position:relative;overflow:hidden}footer:before{content:"♧  ✦  ♧  ✦  ♧";display:block;color:rgba(212,175,55,.35);letter-spacing:15px;font-size:22px;margin-bottom:15px}.footer-brand{font:600 24px var(--serif);color:var(--gold2);letter-spacing:2px;margin-bottom:6px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.64);z-index:30;opacity:0;visibility:hidden;transition:.25s}.overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;z-index:31;right:0;top:0;height:100dvh;width:min(510px,100%);background:linear-gradient(160deg,#153b2d,#081b13);border-left:1px solid var(--gold3);transform:translateX(105%);transition:transform .32s ease;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.35)}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:21px 22px;border-bottom:1px solid var(--line)}.drawer-head h2{font:600 31px var(--serif);margin:0}.icon-btn{width:35px;height:35px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold2);font-size:19px}.drawer-content{overflow:auto;padding:18px 22px 28px;flex:1}.cart-empty{text-align:center;padding:55px 10px;color:var(--muted)}.cart-empty .big{font-size:42px;color:var(--gold2)}.cart-line{display:grid;grid-template-columns:82px 1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid rgba(212,175,55,.15)}.cart-line img{width:82px;height:95px;object-fit:cover;border-radius:9px;background:#244537}.cart-line h3{font:600 19px var(--serif);margin:0 0 3px}.cart-detail{font-size:9px;line-height:1.65;color:#b9c4b7}.cart-price{font-size:11px;color:var(--gold2);font-weight:700;white-space:nowrap}.qty{display:flex;align-items:center;gap:7px;margin-top:8px}.qty button{width:23px;height:23px;border-radius:50%;border:1px solid var(--line);background:#102a20;color:var(--gold2)}.qty span{font-size:10px;min-width:12px;text-align:center}.remove{border:0;background:transparent;color:#d8a99b;font-size:9px;padding:0 0 0 6px}.cart-total{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:12px;border-bottom:1px solid var(--line)}.cart-total strong{font-size:19px;color:var(--gold2)}.checkout{padding-top:20px}.checkout h3{font:600 27px var(--serif);margin:0 0 14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field.full{grid-column:1/-1}.field label{display:block;color:var(--gold2);font-size:9px;letter-spacing:.7px;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid rgba(212,175,55,.25);border-radius:8px;background:#0b241a;color:var(--cream);padding:11px 12px;font-size:11px}.field textarea{min-height:68px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:#819185}.field select option{background:#102a20}.payment-options{display:flex;gap:8px}.payment-option{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;font-size:10px;color:#d5ddcf;cursor:pointer}.payment-option input{accent-color:var(--gold);margin-right:5px}.submit-order{width:100%;margin-top:16px}.fine-print{font-size:9px;color:#9eaa9c;text-align:center;margin-top:10px}.toast{position:fixed;z-index:50;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,430px);background:linear-gradient(135deg,#f3d98b,#c29b2e);color:#17251b;border-radius:12px;padding:13px 18px;box-shadow:var(--shadow);font-size:11px;font-weight:700;text-align:center;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{background:#8d4137;color:#fff}.loading-note{color:var(--muted);font-size:10px}
+@media(max-width:1000px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-grid{gap:20px}.product-photo{height:190px}}
+@media(max-width:720px){.container{width:min(100% - 28px,600px)}.header-inner{min-height:70px;gap:10px;flex-wrap:wrap;padding:10px 0}.brand-mark{width:31px;height:36px}.brand-name{font-size:23px}.brand-sub{font-size:7px}.search-wrap{order:3;max-width:none;flex-basis:100%;margin:0 0 3px}.header-actions{margin-left:auto;gap:7px}.cart-trigger{height:38px;padding:0 11px;font-size:10px}.lang-btn{padding:6px 8px}.hero{padding:55px 0 53px}.hero-grid{grid-template-columns:1fr;text-align:center}.hero .eyebrow{justify-content:center}.hero h1{margin:19px auto;font-size:57px}.hero-copy{margin:0 auto 22px}.hero-art{min-height:220px;margin-top:8px}.hero-halo{width:200px;height:200px}.hero-tree{height:225px;width:220px}.hero-star{top:0;right:20%}.section{padding:47px 0}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product-photo{height:165px}.product-body{padding:11px}.product-title{font-size:19px}.product-desc{font-size:9px;min-height:42px}.product-bottom{align-items:flex-start;flex-direction:column}.add-btn{width:100%}.price{font-size:14px}.benefit-grid{gap:8px}.benefit strong{font-size:17px}.benefit span{font-size:9px}}
+@media(max-width:390px){.product-grid{grid-template-columns:1fr}.product-photo{height:220px}.product-bottom{flex-direction:row;align-items:center}.add-btn{width:auto}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.cart-line{grid-template-columns:70px 1fr auto}.cart-line img{width:70px;height:85px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
-
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="brand">BEK <span>STORE</span></div>
-      <div class="top-actions">
-        <button class="lang-button" id="langButton" type="button">UZ</button>
-        <button class="icon-button" id="headerCartButton" type="button" aria-label="Корзина">🛒 <span id="cartCount">0</span></button>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="tree" aria-hidden="true">🎄</div>
-      <div class="tree small" aria-hidden="true">🎄</div>
-      <div class="hero-kicker" id="heroKicker">NEW YEAR COLLECTION</div>
-      <h1 id="heroTitle">Покупки со всего мира</h1>
-      <p id="heroText">Китай · Турция · США — выбирайте любимые товары в BEK STORE.</p>
-      <button class="gold-button" id="heroButton" type="button">Смотреть товары</button>
-    </section>
-
-    <main>
-      <div class="search-wrap">
-        <span aria-hidden="true">⌕</span>
-        <input id="searchInput" type="search" autocomplete="off" placeholder="Найти товар..." aria-label="Поиск товаров">
-      </div>
-
-      <div class="section-heading">
-        <h2 id="categoriesTitle">Категории</h2>
-      </div>
-      <div class="categories" id="categories"></div>
-
-      <div class="section-heading">
-        <h2 id="catalogTitle">Каталог</h2>
-        <span class="section-note" id="productCount"></span>
-      </div>
-      <div class="products" id="products" aria-live="polite">
-        <div class="empty-state">Загружаем товары...</div>
-      </div>
-    </main>
-
-    <div class="footer-note">BEK STORE · Покупки со всего мира</div>
+<div class="topline"></div>
+<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+<header>
+ <div class="container header-inner">
+  <a class="brand" href="#" aria-label="BEK STORE">
+   <svg class="brand-mark" viewBox="0 0 60 70" fill="none" aria-hidden="true"><path d="M30 3 18 21h7L12 38h12L7 55h46L36 38h12L35 21h7L30 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 55v11M25 66h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M30 12v3m-9 10 2 2m17 0 2-2M17 43h3m20 0h3" stroke="#fff0b9" stroke-width="2" stroke-linecap="round"/></svg>
+   <span><span class="brand-name">BEK STORE</span><span class="brand-sub">SELECTED WITH CARE</span></span>
+  </a>
+  <div class="search-wrap">
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+   <input class="search" id="searchInput" type="search" placeholder="Поиск товаров..." autocomplete="off">
   </div>
+  <div class="header-actions">
+   <div class="lang-switch" aria-label="Language"><button class="lang-btn active" data-lang="ru">RU</button><button class="lang-btn" data-lang="uz">O‘Z</button></div>
+   <button class="cart-trigger" id="openCart" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span data-i18n="cart">Корзина</span><span class="cart-count" id="cartCount">0</span></button>
+  </div>
+ </div>
+</header>
 
-  <nav class="bottom-nav" aria-label="Основная навигация">
-    <button type="button" id="navHome"><strong>⌂</strong><span>Главная</span></button>
-    <button type="button" id="navCatalog"><strong>▦</strong><span>Каталог</span></button>
-    <button type="button" id="navCart"><strong>🛒</strong><span>Корзина</span></button>
-    <button type="button" id="navProfile"><strong>♙</strong><span>Профиль</span></button>
-  </nav>
+<main>
+<section class="hero">
+ <div class="container hero-grid">
+  <div>
+   <div class="eyebrow" data-i18n="heroEyebrow">Новогодняя коллекция</div>
+   <h1 data-i18n-html="heroTitle">Праздник<br>в каждой <span>детали</span></h1>
+   <p class="hero-copy" data-i18n="heroCopy">Откройте коллекцию стильных вещей и особенных подарков. Выбирайте с удовольствием — мы позаботимся об остальном.</p>
+   <button class="gold-button" id="catalogButton" data-i18n="viewCatalog">Смотреть каталог</button>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+   <div class="hero-halo"></div><div class="hero-star">✦</div>
+   <svg class="hero-tree" viewBox="0 0 300 330" fill="none"><path d="M150 18 115 83h20L91 142h29l-53 68h166l-53-68h29l-44-59h20L150 18Z" fill="#1d5940" stroke="#d4af37" stroke-width="1.5"/><path d="M150 210v80m-19 0h38" stroke="#d4af37" stroke-width="8" stroke-linecap="round"/><path d="M150 18 115 83h20L91 142h29l-53 68h166l-53-68h29l-44-59h20L150 18Z" stroke="#f3d98b" stroke-width="1" opacity=".55"/><path d="M105 156c29 19 77 20 100 0M87 194c40 25 88 26 126 0" stroke="#d4af37" stroke-width="2" stroke-linecap="round" opacity=".8"/><g fill="#f3d98b"><circle cx="150" cy="18" r="6"/><circle cx="126" cy="91" r="4"/><circle cx="177" cy="111" r="4"/><circle cx="95" cy="167" r="4"/><circle cx="205" cy="183" r="4"/><circle cx="151" cy="225" r="4"/></g><g fill="#fff4cc"><circle cx="150" cy="18" r="2"/><circle cx="126" cy="91" r="1.5"/><circle cx="177" cy="111" r="1.5"/><circle cx="95" cy="167" r="1.5"/><circle cx="205" cy="183" r="1.5"/></g></svg>
+  </div>
+ </div>
+</section>
 
-  <section class="drawer" id="cartDrawer" aria-hidden="true">
-    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-      <div class="drawer-header">
-        <h2 id="cartTitle">Моя корзина</h2>
-        <button class="close-button" type="button" data-close="cartDrawer" aria-label="Закрыть">×</button>
-      </div>
-      <div id="cartItems"></div>
-      <div class="cart-total"><span id="totalLabel">Итого</span><span id="cartTotal">0 so‘m</span></div>
-      <div id="checkoutArea">
-        <h2 id="checkoutTitle">Оформление заказа</h2>
-        <p class="muted-text" id="checkoutDescription">Заполните контактные данные. Итоговые условия доставки подтвердим отдельно.</p>
-        <form id="checkoutForm">
-          <label class="form-field"><span id="nameLabel">Имя и фамилия *</span><input id="customerName" name="customer_name" maxlength="100" autocomplete="name" required></label>
-          <div class="form-grid">
-            <label class="form-field"><span id="phoneLabel">Телефон *</span><input id="customerPhone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+998..." required></label>
-            <label class="form-field"><span id="addressLabel">Адрес *</span><input id="customerAddress" name="address" maxlength="250" autocomplete="street-address" required></label>
-          </div>
-          <label class="form-field">
-            <span id="deliveryLabel">Способ доставки *</span>
-            <select id="deliveryMethod" name="delivery_method" required>
-              <option value="courier" id="deliveryCourierOption">Курьер</option>
-              <option value="pickup" id="deliveryPickupOption">Самовывоз</option>
-              <option value="post" id="deliveryPostOption">Почта / пункт выдачи</option>
-            </select>
-          </label>
-          <label class="form-field"><span id="noteLabel">Комментарий (необязательно)</span><textarea id="customerNote" name="customer_note" maxlength="1000"></textarea></label>
-          <div class="notice" id="checkoutNotice">Отправка заказа станет доступна после подключения серверной функции.</div>
-          <button class="primary-button" id="submitOrderButton" type="submit">Отправить заказ</button>
-        </form>
-      </div>
-    </div>
-  </section>
+<section class="section" id="catalog">
+ <div class="container">
+  <div class="section-heading"><div class="eyebrow" data-i18n="curated">Подборка для вас</div><h2 data-i18n="catalogTitle">Коллекция BEK STORE</h2><p data-i18n="catalogSub">Найдите то, что подчеркнёт ваш стиль</p></div>
+  <div class="category-row" id="categoryRow"></div>
+  <div class="catalog-meta"><span id="resultCount"></span><span class="loading-note" id="sourceNote"></span></div>
+  <div class="product-grid" id="productGrid"><div class="empty-state">Загрузка коллекции…</div></div>
+ </div>
+</section>
 
-  <section class="drawer" id="productDrawer" aria-hidden="true">
-    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-      <div class="drawer-header">
-        <h2 id="detailTitle">Товар</h2>
-        <button class="close-button" type="button" data-close="productDrawer" aria-label="Закрыть">×</button>
-      </div>
-      <div id="detailContent"></div>
-    </div>
-  </section>
+<section class="benefits"><div class="container benefit-grid">
+ <div class="benefit"><div class="benefit-icon">✧</div><strong data-i18n="benefit1Title">Тщательный выбор</strong><span data-i18n="benefit1Text">Подбираем интересные товары</span></div>
+ <div class="benefit"><div class="benefit-icon">♧</div><strong data-i18n="benefit2Title">Заказ из разных стран</strong><span data-i18n="benefit2Text">Китай, США и Турция</span></div>
+ <div class="benefit"><div class="benefit-icon">❄</div><strong data-i18n="benefit3Title">Забота о деталях</strong><span data-i18n="benefit3Text">Поддержка на каждом этапе</span></div>
+</div></section>
+</main>
+<footer><div class="container"><div class="footer-brand">BEK STORE</div><div data-i18n="footerText">Особенные находки — с заботой о вас.</div><div style="margin-top:13px">© <span id="year"></span> BEK STORE</div></div></footer>
 
-  <section class="drawer" id="profileDrawer" aria-hidden="true">
-    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-      <div class="drawer-header">
-        <h2 id="profileTitle">Мой профиль</h2>
-        <button class="close-button" type="button" data-close="profileDrawer" aria-label="Закрыть">×</button>
-      </div>
-      <div id="profileContent"></div>
-    </div>
-  </section>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Cart" aria-modal="true" role="dialog">
+ <div class="drawer-head"><h2 data-i18n="yourCart">Ваша корзина</h2><button class="icon-btn" id="closeCart" aria-label="Close">×</button></div>
+ <div class="drawer-content" id="drawerContent"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  /* =========================================================
+   НАСТРОЙКИ ПРОЕКТА
+   Публичный Supabase anon/publishable key допустимо хранить
+   во фронтенде при корректно настроенных RLS-политиках.
+   TELEGRAM_BOT_TOKEN НИКОГДА не вставляйте сюда.
+   Telegram-уведомления отправляйте через защищённую Edge Function.
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: "https://jqsardcceauuxehpwgrg.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w",
+  // Вызов защищённой Supabase Edge Function для уведомления владельца.
+  EDGE_FUNCTION_NAME: "bright-responder",
+  // Токен бота и chat_id хранятся только в Secrets Edge Function, не здесь.
+  TELEGRAM_BOT_TOKEN: "",
+  TELEGRAM_CHAT_ID: ""
+};
 
-  <script>
-    "use strict";
+const i18n = {
+ ru: {
+  cart:"Корзина",search:"Поиск товаров...",heroEyebrow:"Новогодняя коллекция",heroTitle:'Праздник<br>в каждой <span>детали</span>',heroCopy:"Откройте коллекцию стильных вещей и особенных подарков. Выбирайте с удовольствием — мы позаботимся об остальном.",viewCatalog:"Смотреть каталог",curated:"Подборка для вас",catalogTitle:"Коллекция BEK STORE",catalogSub:"Найдите то, что подчеркнёт ваш стиль",all:"Все",clothing:"Одежда",shoes:"Обувь",accessories:"Аксессуары",gifts:"Подарки",items:"товаров",noResults:"Ничего не найдено. Попробуйте изменить запрос.",color:"Цвет",size:"Размер",add:"В корзину",chooseColor:"Выберите цвет",chooseSize:"Выберите размер",added:"Товар добавлен в корзину",country:"Страна",material:"Характеристики",yourCart:"Ваша корзина",emptyCart:"Корзина пока пуста",emptyHint:"Добавьте товары из каталога — они появятся здесь.",total:"Итого",checkout:"Оформление заказа",name:"Ваше имя",phone:"Телефон",address:"Адрес / город доставки",comment:"Комментарий к заказу",payment:"Способ оплаты",cash:"Наличные",card:"Карта",placeOrder:"Подтвердить заказ",namePh:"Как к вам обращаться?",phonePh:"+998 90 123 45 67",addressPh:"Город, улица, дом",commentPh:"Пожелания к заказу (необязательно)",required:"Заполните обязательные поля.",badPhone:"Введите корректный номер телефона +998.",orderDemo:"Демо-заказ сформирован. Для реального сохранения подключите Supabase.",orderSaved:"Заказ сохранён. Мы свяжемся с вами для подтверждения.",orderFail:"Не удалось сохранить заказ. Попробуйте ещё раз.",remove:"Удалить",paymentCash:"Наличные",paymentCard:"Карта",orderNum:"Номер заказа",customer:"Покупатель",delivery:"Доставка",payMethod:"Оплата",quantity:"Кол-во",countryChina:"Китай",countryUSA:"США",countryTurkey:"Турция",loading:"Загрузка коллекции…",sourceDemo:"Демо-каталог",sourceLive:"Каталог из Supabase",benefit1Title:"Тщательный выбор",benefit1Text:"Подбираем интересные товары",benefit2Title:"Заказ из разных стран",benefit2Text:"Китай, США и Турция",benefit3Title:"Забота о деталях",benefit3Text:"Поддержка на каждом этапе",footerText:"Особенные находки — с заботой о вас.",brand:"Бренд",sku:"Артикул",countryLabel:"Страна",confirmDelete:"Удалить товар из корзины?",serverUnavailable:"Сервер заказа не настроен. Заказ показан в демо-режиме."
+ },
+ uz: {
+  cart:"Savatcha",search:"Mahsulotlarni qidirish...",heroEyebrow:"Yangi yil kolleksiyasi",heroTitle:'Har bir <span>detalda</span><br>bayram',heroCopy:"Uslubli buyumlar va o‘zgacha sovg‘alar kolleksiyasini kashf eting. Maroq bilan tanlang — qolganiga biz g‘amxo‘rlik qilamiz.",viewCatalog:"Katalogni ko‘rish",curated:"Siz uchun tanlov",catalogTitle:"BEK STORE kolleksiyasi",catalogSub:"Uslubingizni ta’kidlaydigan mahsulotni toping",all:"Barchasi",clothing:"Kiyimlar",shoes:"Oyoq kiyim",accessories:"Aksessuarlar",gifts:"Sovg‘alar",items:"ta mahsulot",noResults:"Hech narsa topilmadi. Qidiruvni o‘zgartirib ko‘ring.",color:"Rang",size:"O‘lcham",add:"Savatchaga",chooseColor:"Rangni tanlang",chooseSize:"O‘lchamni tanlang",added:"Mahsulot savatchaga qo‘shildi",country:"Mamlakat",material:"Xususiyatlar",yourCart:"Savatchangiz",emptyCart:"Savatcha hozircha bo‘sh",emptyHint:"Katalogdan mahsulot qo‘shing — ular shu yerda ko‘rinadi.",total:"Jami",checkout:"Buyurtmani rasmiylashtirish",name:"Ismingiz",phone:"Telefon",address:"Yetkazib berish manzili / shahar",comment:"Buyurtma uchun izoh",payment:"To‘lov usuli",cash:"Naqd pul",card:"Karta",placeOrder:"Buyurtmani tasdiqlash",namePh:"Ismingizni kiriting",phonePh:"+998 90 123 45 67",addressPh:"Shahar, ko‘cha, uy",commentPh:"Buyurtma bo‘yicha istaklar (ixtiyoriy)",required:"Majburiy maydonlarni to‘ldiring.",badPhone:"+998 telefon raqamini to‘g‘ri kiriting.",orderDemo:"Demo-buyurtma tayyorlandi. Haqiqiy saqlash uchun Supabase sozlang.",orderSaved:"Buyurtma saqlandi. Tasdiqlash uchun siz bilan bog‘lanamiz.",orderFail:"Buyurtmani saqlab bo‘lmadi. Qayta urinib ko‘ring.",remove:"O‘chirish",paymentCash:"Naqd pul",paymentCard:"Karta",orderNum:"Buyurtma raqami",customer:"Xaridor",delivery:"Yetkazib berish",payMethod:"To‘lov",quantity:"Soni",countryChina:"Xitoy",countryUSA:"AQSh",countryTurkey:"Turkiya",loading:"Kolleksiya yuklanmoqda…",sourceDemo:"Demo-katalog",sourceLive:"Supabase katalogi",benefit1Title:"Sinchkov tanlov",benefit1Text:"Qiziqarli mahsulotlarni tanlaymiz",benefit2Title:"Turli mamlakatlardan buyurtma",benefit2Text:"Xitoy, AQSh va Turkiya",benefit3Title:"Har bir detalga e’tibor",benefit3Text:"Har bosqichda yordam",footerText:"O‘zgacha topilmalar — sizga g‘amxo‘rlik bilan.",brand:"Brend",sku:"Artikul",countryLabel:"Mamlakat",confirmDelete:"Mahsulot savatchadan o‘chirilsinmi?",serverUnavailable:"Buyurtma serveri sozlanmagan. Buyurtma demo rejimida ko‘rsatildi."
+ }
+};
 
-    // Публичный ключ Supabase предназначен для клиентского приложения.
-    // Service role key и токен Telegram-бота нельзя помещать в этот файл.
-    const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-    const EDGE_FUNCTION_NAME = "bright-responder";
-    const CART_STORAGE_KEY = "bek_store_cart_v2";
-    const SIZES = ["S", "M", "L", "XL", "XXL"];
+const DEMO_PRODUCTS = [
+ {id:"demo-1",name:{ru:"Кашемировый свитер",uz:"Kashmir sviter"},description:{ru:"Мягкая фактура и лаконичный силуэт на каждый день.",uz:"Har kun uchun yumshoq mato va sodda bichim."},price:289000,category:"clothing",country:"China",material:{ru:"Кашемир, хлопок",uz:"Kashmir, paxta"},brand:"BEK EDITION",sku:"BK-101",image:"https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Молочный",uz:"Sut rang"},hex:"#e8dfcb"},{name:{ru:"Хвойный",uz:"To‘q yashil"},hex:"#254a38"},{name:{ru:"Графит",uz:"Grafit"},hex:"#444746"}],sizes:["S","M","L","XL"]},
+ {id:"demo-2",name:{ru:"Классические кеды",uz:"Klassik keda"},description:{ru:"Универсальная пара для городских образов.",uz:"Shahar uslubi uchun universal oyoq kiyim."},price:349000,category:"shoes",country:"Turkey",material:{ru:"Натуральная кожа, текстиль",uz:"Tabiiy charm, to‘qimachilik"},brand:"URBAN LINE",sku:"BK-202",image:"https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Белый",uz:"Oq"},hex:"#eee9df"},{name:{ru:"Чёрный",uz:"Qora"},hex:"#171918"}],sizes:["39","40","41","42","43"]},
+ {id:"demo-3",name:{ru:"Минималистичная сумка",uz:"Minimalistik sumka"},description:{ru:"Аккуратная форма и удобное внутреннее отделение.",uz:"Ixcham shakl va qulay ichki bo‘lim."},price:425000,category:"accessories",country:"USA",material:{ru:"Экокожа",uz:"Ekoteri"},brand:"NORTH",sku:"BK-303",image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Карамель",uz:"Karamel"},hex:"#a96f43"},{name:{ru:"Чёрный",uz:"Qora"},hex:"#171918"}],sizes:["ONE"]},
+ {id:"demo-4",name:{ru:"Подарочный набор",uz:"Sovg‘a to‘plami"},description:{ru:"Элегантный набор для приятного зимнего сюрприза.",uz:"Qishki yoqimli sovg‘a uchun nafis to‘plam."},price:199000,category:"gifts",country:"China",material:{ru:"Подарочная упаковка, аксессуары",uz:"Sovg‘a qutisi, aksessuarlar"},brand:"GIFT STUDIO",sku:"BK-404",image:"https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Золото",uz:"Oltin"},hex:"#c5a04b"},{name:{ru:"Бордовый",uz:"To‘q qizil"},hex:"#6b2639"}],sizes:["ONE"]},
+ {id:"demo-5",name:{ru:"Утеплённая куртка",uz:"Issiq kurtka"},description:{ru:"Комфортный вариант для прохладной погоды.",uz:"Salqin ob-havo uchun qulay tanlov."},price:599000,category:"clothing",country:"Turkey",material:{ru:"Полиэстер, утеплитель",uz:"Poliester, issiqlik qatlami"},brand:"NORTH",sku:"BK-505",image:"https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Чёрный",uz:"Qora"},hex:"#171918"},{name:{ru:"Оливковый",uz:"Zaytun"},hex:"#5b6243"}],sizes:["S","M","L","XL","XXL"]},
+ {id:"demo-6",name:{ru:"Кожаный ремень",uz:"Charm kamar"},description:{ru:"Сдержанный аксессуар с металлической пряжкой.",uz:"Metall to‘qali ixcham aksessuar."},price:159000,category:"accessories",country:"USA",material:{ru:"Натуральная кожа, металл",uz:"Tabiiy charm, metall"},brand:"CLASSIC",sku:"BK-606",image:"https://images.unsplash.com/photo-1624222247344-550fb8c7b6b7?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Коричневый",uz:"Jigarrang"},hex:"#75472e"},{name:{ru:"Чёрный",uz:"Qora"},hex:"#171918"}],sizes:["M","L","XL"]},
+ {id:"demo-7",name:{ru:"Тёплый шарф",uz:"Iliq sharf"},description:{ru:"Мягкий шарф с приятной текстурой и аккуратной отделкой.",uz:"Yoqimli tuzilish va nafis bezakli yumshoq sharf."},price:129000,category:"accessories",country:"China",material:{ru:"Акрил, шерсть",uz:"Akril, jun"},brand:"WINTER MOOD",sku:"BK-707",image:"https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Бежевый",uz:"Bej"},hex:"#c9b99e"},{name:{ru:"Красный",uz:"Qizil"},hex:"#9a3030"},{name:{ru:"Серый",uz:"Kulrang"},hex:"#777b7a"}],sizes:["ONE"]},
+ {id:"demo-8",name:{ru:"Праздничный декор",uz:"Bayram bezagi"},description:{ru:"Небольшая деталь, которая создаёт настроение.",uz:"Bayram kayfiyatini beradigan kichik bezak."},price:89000,category:"gifts",country:"China",material:{ru:"Декоративные материалы",uz:"Dekorativ materiallar"},brand:"GIFT STUDIO",sku:"BK-808",image:"https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=800&q=85",colors:[{name:{ru:"Золото",uz:"Oltin"},hex:"#c5a04b"},{name:{ru:"Зелёный",uz:"Yashil"},hex:"#2e6548"}],sizes:["ONE"]}
+];
 
-    const translations = {
-      ru: {
-        kicker: "НОВОГОДНЯЯ КОЛЛЕКЦИЯ",
-        heroTitle: "Покупки со всего мира",
-        heroText: "Китай · Турция · США — выбирайте любимые товары в BEK STORE.",
-        heroButton: "Смотреть товары",
-        search: "Найти товар...",
-        categories: "Категории",
-        catalog: "Каталог",
-        all: "Все товары",
-        add: "В корзину",
-        added: "Добавлено ✓",
-        unavailable: "Нет в наличии",
-        loading: "Загружаем товары...",
-        loadError: "Не удалось загрузить товары. Проверьте подключение и настройки доступа Supabase.",
-        emptyProducts: "Пока товаров нет.",
-        noResults: "По вашему запросу ничего не найдено.",
-        country: "Страна",
-        color: "Цвет",
-        size: "Размер",
-        chooseColor: "Выберите цвет",
-        chooseSize: "Выберите размер",
-        noDescription: "Описание пока не добавлено.",
-        cart: "Моя корзина",
-        emptyCart: "Корзина пуста.",
-        total: "Итого",
-        checkout: "Оформление заказа",
-        checkoutDescription: "Заполните контактные данные. Итоговые условия доставки подтвердим отдельно.",
-        name: "Имя и фамилия *",
-        phone: "Телефон *",
-        address: "Адрес *",
-        delivery: "Способ доставки *",
-        deliveryCourier: "Курьер",
-        deliveryPickup: "Самовывоз",
-        deliveryPost: "Почта / пункт выдачи",
-        note: "Комментарий (необязательно)",
-        sendOrder: "Отправить заказ",
-        serverPending: "Форма готова. Отправка заработает после настройки серверного действия create_order в bright-responder.",
-        profile: "Мой профиль",
-        notTelegram: "Откройте магазин через Telegram, чтобы увидеть данные аккаунта.",
-        telegramUser: "Пользователь Telegram",
-        username: "Имя пользователя",
-        telegramId: "Telegram ID",
-        home: "Главная",
-        navCatalog: "Каталог",
-        navCart: "Корзина",
-        navProfile: "Профиль",
-        count: "товаров",
-        invalidCart: "В корзине есть товар, который больше недоступен. Обновите корзину.",
-        mis
+
+<script>
+"use strict";
+  const state = {lang:localStorage.getItem("bek_lang")==="uz"?"uz":"ru",products:[],cart:[],category:"all",search:"",source:"demo"};
+const $ = s => document.querySelector(s);
+const money = n => new Intl.NumberFormat(state.lang==="ru"?"ru-RU":"uz-UZ").format(Number(n)||0)+" so'm";
+const tr = key => i18n[state.lang][key] || key;
+const localized = (value) => typeof value==="object" && value ? (value[state.lang] || value.ru || "") : (value || "");
+const escapeHTML = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function countryName(country){const c=String(country||"").toLowerCase();if(c.includes("china")||c.includes("китай"))return tr("countryChina");if(c.includes("usa")||c.includes("united")||c.includes("сша"))return tr("countryUSA");if(c.includes("turkey")||c.includes("турц"))return tr("countryTurkey");return country||"—";}
+function toast(message,isError=false){const el=$("#toast");el.textContent=message;el.classList.toggle("error",isError);el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3600);}
+function createSnow(){const layer=$("#snowLayer");for(let i=0;i<24;i++){const f=document.createElement("span");f.className="flake";f.textContent=i%3===0?"✦":"·";f.style.left=Math.random()*100+"%";f.style.animationDuration=(12+Math.random()*17)+"s";f.style.animationDelay=(-Math.random()*25)+"s";f.style.fontSize=(7+Math.random()*10)+"px";layer.appendChild(f);}}
+function setLanguage(lang){state.lang=lang;localStorage.setItem("bek_lang",lang);document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(i18n[lang][k])el.textContent=i18n[lang][k];});document.querySelectorAll("[data-i18n-html]").forEach(el=>{const k=el.dataset.i18nHtml;if(i18n[lang][k])el.innerHTML=i18n[lang][k];});$("#searchInput").placeholder=tr("search");document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));renderCategories();renderProducts();renderCart();updateCartCount();}
+function normalizeProduct(row){
+ const colors=Array.isArray(row.colors)?row.colors:(Array.isArray(row.color)?row.color:[]);
+ const colorList=colors.map(c=>typeof c==="string"?{name:{ru:c,uz:c},hex:"#a9a9a9"}:({name:c.name||{ru:c.name_ru||"Цвет",uz:c.name_uz||c.name_ru||"Rang"},hex:c.hex||c.value||"#a9a9a9"}));
+ const sizes=Array.isArray(row.sizes)?row.sizes:(typeof row.sizes==="string"?row.sizes.split(",").map(x=>x.trim()):["ONE"]);
+ const images=Array.isArray(row.images)?row.images:[];
+ return {id:row.id,name:row.name||{ru:"Товар",uz:"Mahsulot"},description:row.description||row.discription||"",price:Number(row.price)||0,category:row.category||"clothing",country:row.origin_country||row.country||"China",material:row.material||row.discription||row.description||"",brand:row.brand||"",sku:row.sku||"",image:row.image_url||images[0]||"",colors:colorList.length?colorList:[{name:{ru:"Стандартный",uz:"Standart"},hex:"#a9a9a9"}],sizes:sizes.length?sizes:["ONE"]};
+}
+async function loadProducts(){
+ const url=CONFIG.SUPABASE_URL, key=CONFIG.SUPABASE_ANON_KEY;
+ if(url && key && !url.includes("YOUR_") && !key.includes("YOUR_")){
+  try{
+   const response=await fetch(url+"/rest/v1/products?select=*&order=created_at.desc",{headers:{apikey:key,Authorization:"Bearer "+key}});
+   if(!response.ok)throw new Error("Supabase HTTP "+response.status);
+   const rows=await response.json();
+   if(Array.isArray(rows)&&rows.length){state.products=rows.map(normalizeProduct);state.source="live";$("#sourceNote").textContent=tr("sourceLive");renderCategories();renderProducts();return;}
+  }catch(error){console.warn("Не удалось загрузить каталог Supabase; включён демо-каталог:",error);}
+ }
+ state.products=DEMO_PRODUCTS;state.source="demo";$("#sourceNote").textContent=tr("sourceDemo");renderCategories();renderProducts();
+}
+function renderCategories(){
+ const cats=[["all","all"],["clothing","clothing"],["shoes","shoes"],["accessories","accessories"],["gifts","gifts"]];
+ $("#categoryRow").innerHTML=cats.map(([id,key])=>`<button class="chip ${state.category===id?"active":""}" data-category="${id}">${escapeHTML(tr(key))}</button>`).join("");
+}
+function renderProducts(){
+ const q=state.search.toLocaleLowerCase();const list=state.products.filter(p=>(state.category==="all"||p.category===state.category)&&[localized(p.name),localized(p.description),localized(p.material),p.brand,p.sku].join(" ").toLocaleLowerCase().includes(q));
+ $("#resultCount").textContent=list.length+" "+tr("items");
+ if(!list.length){$("#productGrid").innerHTML=`<div class="empty-state">${escapeHTML(tr("noResults"))}</div>`;return;}
+ $("#productGrid").innerHTML=list.map((p,i)=>{const color=p.colors[0];const sizes=p.sizes||["ONE"];return `<article class="product-card" data-product="${escapeHTML(p.id)}" style="animation-delay:${Math.min(i*45,250)}ms">
+ <div class="product-photo"><img src="${escapeHTML(p.image||placeholderImage(p.name))}" alt="${escapeHTML(localized(p.name))}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImage(p.name)}'"><span class="country-badge">${escapeHTML(countryName(p.country))}</span></div>
+ <div class="product-body"><h3 class="product-title">${escapeHTML(localized(p.name))}</h3><p class="product-desc">${escapeHTML(localized(p.description))}</p>
+ <div class="product-spec">${escapeHTML([p.brand,p.sku?tr("sku")+": "+p.sku:""].filter(Boolean).join(" · "))}</div>
+ <span class="option-label">${escapeHTML(tr("color"))}</span><div class="swatches" role="group" aria-label="${escapeHTML(tr("color"))}">${p.colors.map((c,j)=>`<button type="button" class="swatch ${j===0?"selected":""}" title="${escapeHTML(localized(c.name))}" aria-label="${escapeHTML(localized(c.name))}" style="background:${escapeHTML(c.hex)}" data-color-index="${j}"></button>`).join("")}<span class="swatch-name">${escapeHTML(localized(color.name))}</span></div>
+ <span class="option-label">${escapeHTML(tr("size"))}</span><div class="sizes">${sizes.map((s,j)=>`<button type="button" class="size-btn ${j===0?"selected":""}" data-size="${escapeHTML(s)}">${escapeHTML(s)}</button>`).join("")}</div>
+ <div class="product-bottom"><span class="price">${money(p.price)}</span><button type="button" class="add-btn" data-add="${escapeHTML(p.id)}">${escapeHTML(tr("add"))}</button></div></div></article>`;}).join("");
+}
+function placeholderImage(name){const label=encodeURIComponent(localized(name)||"BEK STORE");return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#294b3a"/><stop offset="1" stop-color="#0b211a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M350 170 260 330h55L205 455h90L170 580h360l-125-125h90L385 330h55z" fill="none" stroke="#d4af37" stroke-width="5" opacity=".65"/><text x="50%" y="690" fill="#f3d98b" font-family="Georgia" font-size="28" text-anchor="middle">${label}</text></svg>`);}
+function selectedOptions(card){const p=state.products.find(x=>String(x.id)===card.dataset.product);const ci=Number(card.querySelector(".swatch.selected")?.dataset.colorIndex||0);const color=p.colors[ci]||p.colors[0];const size=card.querySelector(".size-btn.selected")?.dataset.size||p.sizes[0];return {p,color,size};}
+function addToCart(card){const {p,color,size}=selectedOptions(card);if(!p||!color||!size){toast(tr("chooseColor")+" / "+tr("chooseSize"),true);return;}const key=[p.id,localized(color.name),size].join("|");const found=state.cart.find(x=>x.key===key);if(found)found.quantity++;else state.cart.push({key,productId:p.id,name:p.name,description:p.description,material:p.material,brand:p.brand,sku:p.sku,image:p.image,country:p.country,price:p.price,colorName:color.name,colorHex:color.hex,size,quantity:1});saveCart();renderCart();updateCartCount();toast(tr("added"));}
+function saveCart(){localStorage.setItem("bek_cart",JSON.stringify(state.cart));}
+function loadCart(){try{const x=JSON.parse(localStorage.getItem("bek_cart")||"[]");state.cart=Array.isArray(x)?x:[];}catch{state.cart=[];}}
+function updateCartCount(){$("#cartCount").textContent=state.cart.reduce((s,x)=>s+x.quantity,0);}
+function renderCart(){
+ const root=$("#drawerContent");
+ if(!state.cart.length){root.innerHTML=`<div class="cart-empty"><div class="big">✧</div><h3>${escapeHTML(tr("emptyCart"))}</h3><p>${escapeHTML(tr("emptyHint"))}</p></div>`;return;}
+ const total=state.cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ root.innerHTML=`<div>${state.cart.map((x,i)=>`<div class="cart-line"><img src="${escapeHTML(x.image||placeholderImage(x.name))}" onerror="this.onerror=null;this.src='${placeholderImage(x.name)}'" alt=""><div><h3>${escapeHTML(localized(x.name))}</h3><div class="cart-detail">${escapeHTML(tr("country"))}: ${escapeHTML(countryName(x.country))}<br>${escapeHTML(tr("color"))}: ${escapeHTML(localized(x.colorName))} · ${escapeHTML(tr("size"))}: ${escapeHTML(x.size)}<br>${escapeHTML(tr("material"))}: ${escapeHTML(localized(x.material)||"—")}<br>${escapeHTML([x.brand,x.sku].filter(Boolean).join(" · ")||"—")}</div><div class="qty"><button type="button" data-qty="${i}" data-delta="-1">−</button><span>${x.quantity}</span><button type="button" data-qty="${i}" data-delta="1">+</button><button type="button" class="remove" data-remove="${i}">${escapeHTML(tr("remove"))}</button></div></div><div class="cart-price">${money(x.price*x.quantity)}</div></div>`).join("")}</div>
+ <div class="cart-total"><span>${escapeHTML(tr("total"))}</span><strong>${money(total)}</strong></div>
+ <form class="checkout" id="checkoutForm" novalidate><h3>${escapeHTML(tr("checkout"))}</h3><div class="form-grid">
+ <div class="field full"><label for="customerName">${escapeHTML(tr("name"))} *</label><input id="customerName" name="customer_name" required maxlength="100" placeholder="${escapeHTML(tr("namePh"))}"></div>
+ <div class="field full"><label for="customerPhone">${escapeHTML(tr("phone"))} *</label><input id="customerPhone" name="phone" required inputmode="tel" autocomplete="tel" maxlength="18" placeholder="${escapeHTML(tr("phonePh"))}"></div>
+ <div class="field full"><label for="customerAddress">${escapeHTML(tr("address"))} *</label><input id="customerAddress" name="address" required maxlength="300" placeholder="${escapeHTML(tr("addressPh"))}"></div>
+ <div class="field full"><label>${escapeHTML(tr("payment"))}</label><div class="payment-options"><label class="payment-option"><input type="radio" name="payment_method" value="cash" checked>${escapeHTML(tr("cash"))}</label><label class="payment-option"><input type="radio" name="payment_method" value="card">${escapeHTML(tr("card"))}</label></div></div>
+ <div class="field full"><label for="customerComment">${escapeHTML(tr("comment"))}</label><textarea id="customerComment" name="customer_note" maxlength="1000" placeholder="${escapeHTML(tr("commentPh"))}"></textarea></div>
+ </div><button class="gold-button submit-order" type="submit">${escapeHTML(tr("placeOrder"))} · ${money(total)}</button><p class="fine-print">${escapeHTML(tr("finePrint")||"После заявки мы свяжемся с вами для подтверждения заказа.")}</p></form>`;
+}
+function openCart(){renderCart();$("#overlay").classList.add("open");$("#cartDrawer").classList.add("open");document.body.classList.add("lock");}
+function closeCart(){$("#overlay").classList.remove("open");$("#cartDrawer").classList.remove("open");document.body.classList.remove("lock");}
+function orderMessage(order,formData){
+ const lines=order.items.map(x=>`• ${localized(x.name)} | ${countryName(x.country)} | ${localized(x.colorName)} / ${x.size} | ${localized(x.material)||"—"} | ${x.quantity} × ${money(x.price)}`).join("\n");
+ return `🎄 <b>BEK STORE — ${tr("orderNum")}: ${order.order_number}</b>\n\n👤 ${escapeHTML(formData.customer_name)}\n📞 ${escapeHTML(formData.phone)}\n📍 ${escapeHTML(formData.address)}\n💳 ${escapeHTML(formData.payment_method)}\n\n🛍 <b>${lines}</b>\n\n✨ <b>${tr("total")}: ${money(order.total_price)}</b>`;
+}
+async function submitOrder(form){
+ if(!state.cart.length)return;
+ const fd=new FormData(form);const customer_name=String(fd.get("customer_name")||"").trim();const phone=String(fd.get("phone")||"").replace(/[^\d+]/g,"");const address=String(fd.get("address")||"").trim();const customer_note=String(fd.get("customer_note")||"").trim();const payment_method=fd.get("payment_method")==="card"?"card":"cash";
+ if(!customer_name||!phone||!address){toast(tr("required"),true);return;}
+ if(!/^\+?998\d{9}$/.test(phone.replace(/\s/g,""))){toast(tr("badPhone"),true);return;}
+ const total_price=state.cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const order_number="BK-"+Date.now().toString().slice(-8);
+ const items=state.cart.map(x=>({product_id:(typeof x.productId==="number"||/^\d+$/.test(String(x.productId)))?Number(x.productId):null,product_name:localized(x.name),quantity:x.quantity,price:x.price,origin_country:x.country,selected_color:localized(x.colorName),selected_size:x.size,material:localized(x.material),brand:x.brand||"",sku:x.sku||""}));
+ const payload={order_number,customer_name,phone,address,total_price,status:"new",customer_note:JSON.stringify({comment:customer_note,payment_method,language:state.lang,items}),items,language:state.lang,payment_method};
+ const 
+   btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent=state.lang==="ru"?"Отправка…":"Yuborilmoqda…";
+ let saved=false;let demo=false;
+ try{
+  const configured=CONFIG.SUPABASE_URL&&!CONFIG.SUPABASE_URL.includes("YOUR_")&&CONFIG.SUPABASE_ANON_KEY&&!CONFIG.SUPABASE_ANON_KEY.includes("YOUR_");
+  if(!configured){demo=true;console.info("BEK STORE DEMO — Supabase payload:",payload);console.info("BEK STORE DEMO — Telegram message:",orderMessage({order_number,total_price,items:state.cart}, {customer_name,phone,address,payment_method}));}
+  else{
+   const orderBody={customer_name,phone,address,total_price,status:"new",customer_note:JSON.stringify({comment:customer_note,payment_method,language:state.lang,order_number,items})};
+   const response=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/orders?select=id",{method:"POST",headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(orderBody)});
+   if(!response.ok){const details=await response.text();throw new Error("Orders insert failed: "+response.status+" "+details);}
+   const inserted=await response.json();const savedOrder=inserted[0];
+   const itemRows=state.cart.map(x=>({order_id:savedOrder.id,product_id:(typeof x.productId==="number"||/^\d+$/.test(String(x.productId)))?Number(x.productId):null,quantity:x.quantity,price:x.price,origin_country:x.country,selected_color:localized(x.colorName),selected_size:x.size}));
+   const itemResponse=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/order_items",{method:"POST",headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(itemRows)});
+   if(!itemResponse.ok){console.error("Order saved but order_items insert failed:",await itemResponse.text());throw new Error("Order saved, but item details could not be saved.");}
+   saved=true;
+   // Telegram notification is delegated to Edge Function; never expose the bot token here.
+   try{
+    const notify=await fetch(CONFIG.SUPABASE_URL+"/functions/v1/"+CONFIG.EDGE_FUNCTION_NAME,{method:"POST",headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"notify_order",order_id:savedOrder.id,order_number,telegram_message:orderMessage({order_number,total_price,items:state.cart},{customer_name,phone,address,payment_method})})});
+    if(!notify.ok)console.warn("Заказ сохранён, но уведомление Telegram не отправлено:",await notify.text());
+   }catch(notifyError){console.warn("Ошибка уведомления Telegram:",notifyError);}
+  }
+  state.cart=[];saveCart();updateCartCount();renderCart();closeCart();
+  toast(demo?tr("orderDemo"):tr("orderSaved"));
+ }catch(error){
+  console.error("Ошибка оформления заказа:",error);
+  toast(tr("orderFail")+" "+(error.message||""),true);
+ }finally{
+  if(btn.isConnected){btn.disabled=false;btn.textContent=tr("placeOrder")+" · "+money(total_price);}
+ }
+}
+function phoneMask(input){if(input.dataset.maskReady)return;input.dataset.maskReady="1";input.addEventListener("input",()=>{let digits=input.value.replace(/\D/g,"");if(digits.startsWith("998"))digits=digits.slice(3);else if(digits.startsWith("8"))digits=digits.slice(1);digits=digits.slice(0,9);let out="+998";if(digits.length)out+=" "+digits.slice(0,2);if(digits.length>2)out+=" "+digits.slice(2,5);if(digits.length>5)out+=" "+digits.slice(5,7);if(digits.length>7)out+=" "+digits.slice(7,9);input.value=out;});}
+
+document.addEventListener("click",e=>{
+ const lang=e.target.closest("[data-lang]");if(lang){setLanguage(lang.dataset.lang);return;}
+ const chip=e.target.closest("[data-category]");if(chip){state.category=chip.dataset.category;renderCategories();renderProducts();return;}
+ const card=e.target.closest(".product-card");
+ if(card&&e.target.closest(".swatch")){const b=e.target.closest(".swatch");card.querySelectorAll(".swatch").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");card.querySelector(".swatch-name").textContent=localized(selectedOptions(card).color.name);return;}
+ if(card&&e.target.closest(".size-btn")){const b=e.target.closest(".size-btn");card.querySelectorAll(".size-btn").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");return;}
+ if(card&&e.target.closest("[data-add]")){addToCart(card);return;}
+ const qty=e.target.closest("[data-qty]");if(qty){const i=Number(qty.dataset.qty);state.cart[i].quantity+=Number(qty.dataset.delta);if(state.cart[i].quantity<=0)state.cart.splice(i,1);saveCart();updateCartCount();renderCart();return;}
+ const remove=e.target.closest("[data-remove]");if(remove){if(confirm(tr("confirmDelete"))){state.cart.splice(Number(remove.dataset.remove),1);saveCart();updateCartCount();renderCart();}return;}
+});
+$("#searchInput").addEventListener("input",e=>{state.search=e.target.value.trim();renderProducts();});
+$("#catalogButton").addEventListener("click",()=>$("#catalog").scrollIntoView({behavior:"smooth"}));
+$("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListener("click",closeCart);$("#overlay").addEventListener("click",closeCart);
+$("#drawerContent").addEventListener("submit",e=>{if(e.target.id==="checkoutForm"){e.preventDefault();submitOrder(e.target);}});
+$("#drawerContent").addEventListener("focusin",e=>{if(e.target.id==="customerPhone")phoneMask(e.target);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart();});
+$("#year").textContent=new Date().getFullYear();
+createSnow();loadCart();updateCartCount();setLanguage(state.lang);loadProducts();
+</script>
+</body>
+</html>
+
