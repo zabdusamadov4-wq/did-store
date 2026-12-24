@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,323 +5,216 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071b16">
 <title>BEK STORE — Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#071b16;
-  --panel:#102a21;
-  --panel2:#17372b;
-  --gold:#dfbd79;
-  --text:#f5f2e9;
-  --muted:#a8b9af;
-  --line:#29483a;
-}
+:root{--bg:#071b16;--panel:#102a21;--panel2:#17372b;--gold:#dfbd79;--text:#f5f2e9;--muted:#a8b9af;--line:#29483a}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;background:#091f18;border-right:1px solid var(--line);
-  padding:24px 15px;flex-shrink:0;
-}
-.logo{font-size:23px;font-weight:800;color:var(--gold)}
-.sublogo{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}
-.nav{margin-top:35px;display:grid;gap:8px}
-.nav button{
-  border:0;background:transparent;color:var(--muted);
-  text-align:left;padding:14px;border-radius:12px;
-}
-.nav button.active,.nav button:hover{
-  background:var(--panel2);color:var(--gold);
-}
-.main{flex:1;min-width:0;padding:25px}
-.top{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;margin-bottom:27px;
-}
+#app{max-width:800px;margin:auto;padding:18px 14px 90px}
 h1{font-size:25px;margin:0}
 .muted{color:var(--muted);font-size:13px}
-.admin-label{
-  border:1px solid var(--line);padding:9px 13px;
-  border-radius:30px;color:var(--gold);font-size:12px;
-}
+.top{margin-bottom:22px}
 .page{display:none}
 .page.active{display:block}
-.cards{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
-}
-.card,.box{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:16px;padding:19px;margin-bottom:15px;
-}
-.card .number{font-size:27px;font-weight:700;margin-top:13px}
-.card .label{color:var(--muted);font-size:13px}
-.section-title{font-size:19px;margin:8px 0 17px}
-.form-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
-}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:15px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .field{display:grid;gap:7px}
-.field.full{grid-column:1/-1}
+.full{grid-column:1/-1}
 label{font-size:13px;color:var(--muted)}
-input,textarea,select{
-  width:100%;background:#091f18;color:white;
-  border:1px solid var(--line);border-radius:10px;
-  padding:12px;outline:none;
-}
-textarea{min-height:85px;resize:vertical}
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
-.btn{
-  border:0;border-radius:10px;padding:12px 17px;
-  background:var(--gold);color:#17251d;font-weight:700;
-}
-.btn.secondary{
-  background:var(--panel2);color:var(--text);
-  border:1px solid var(--line);
-}
+input,textarea,select{width:100%;background:#091f18;color:white;border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:85px}
+.btn{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#17251d;font-weight:700}
+.btn.secondary{background:var(--panel2);color:var(--text)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.notice{
-  border:1px solid #79633b;background:#30291b;
-  color:#f0d69e;border-radius:12px;padding:13px;
-  font-size:13px;line-height:1.5;margin-bottom:17px;
-}
-.preview{
-  background:#0d281f;border:1px dashed var(--gold);
-  border-radius:15px;padding:22px;text-align:center;
-}
-.preview h2{color:var(--gold)}
-.mobile-nav{display:none}
-@media(max-width:750px){
-  .app{display:block;padding-bottom:72px}
-  .sidebar{display:none}
-  .main{padding:18px 14px}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;
-    background:#091f18;border-top:1px solid var(--line);
-    justify-content:space-around;padding:9px 3px;
-    z-index:5;
-  }
-  .mobile-nav button{
-    background:none;border:0;color:var(--muted);
-    font-size:11px;padding:7px 3px;
-  }
-  .mobile-nav button.active{color:var(--gold)}
-}
+nav{position:fixed;bottom:0;left:0;right:0;background:#091f18;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:11px}
+nav button.active{color:var(--gold)}
+#gate{text-align:center;padding:40px 20px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-  <div class="logo">BEK STORE</div>
-  <div class="sublogo">ADMINISTRATION PANEL</div>
-  <nav class="nav">
-    <button class="active" data-page="dashboard">⌂ Главная</button>
-    <button data-page="products">▣ Одежда</button>
-    <button data-page="orders">▤ Заказы</button>
-    <button data-page="stock">▦ Размеры и склад</button>
-    <button data-page="editor">✎ Редактор сайта</button>
-    <button data-page="preview">◉ Предпросмотр</button>
-  </nav>
-</aside>
+<p id="gate">Проверяю доступ...</p>
 
-<main class="main">
+<div id="app" hidden>
 <header class="top">
-  <div>
-    <h1 id="pageTitle">Главная панель</h1>
-    <div class="muted">Управление магазином BEK STORE</div>
-  </div>
-  <div class="admin-label">● ПАНЕЛЬ ПРОДАВЦА</div>
+  <h1 id="pageTitle">Добавить одежду</h1>
+  <div class="muted">BEK STORE · панель продавца</div>
 </header>
 
-<section class="page active" id="dashboard">
-  <div class="notice">
-    Это начальный интерфейс. Подключение базы и проверка прав продавца
-    будут выполнены следующим этапом.
-  </div>
-  <div class="cards">
-    <div class="card"><div class="label">Одежда в каталоге</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
-    <div class="card"><div class="label">Новые заказы</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
-    <div class="card"><div class="label">Остатки на складе</div><div class="number">—</div><div class="muted">После подключения базы</div></div>
-  </div>
-  <div class="box">
-    <h2 class="section-title">Добро пожаловать в BEK STORE</h2>
-    <p class="muted">Здесь будет находиться управление онлайн-магазином одежды.</p>
-  </div>
-</section>
-
-<section class="page" id="products">
-  <div class="notice">
-    Форма пока является макетом. Сохранение товаров заработает
-    после безопасного подключения Supabase.
-  </div>
-  <div class="box">
-    <h2 class="section-title">Добавить одежду</h2>
-    <form id="productForm">
-      <div class="form-grid">
-        <div class="field">
-          <label>Название одежды</label>
-          <input id="name" placeholder="Например, Мужская футболка" required>
-        </div>
-        <div class="field">
-          <label>Цена (UZS)</label>
-          <input id="price" type="number" min="0" placeholder="150000" required>
-        </div>
-        <div class="field">
-          <label>Категория</label>
-          <select id="category">
-            <option>Мужская одежда</option>
-            <option>Женская одежда</option>
-            <option>Детская одежда</option>
-            <option>Обувь</option>
-            <option>Аксессуары</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Цвет</label>
-          <input id="color" placeholder="Чёрный, белый...">
-        </div>
-        <div class="field full">
-          <label>Описание</label>
-          <textarea id="description" placeholder="Описание модели, материал..."></textarea>
-        </div>
-        <div class="field full">
-          <label>Фотография одежды</label>
-          <input id="photo" type="file" accept="image/*">
-        </div>
-        <div class="field">
-          <label>Размер S — количество</label>
-          <input type="number" min="0" placeholder="0">
-        </div>
-        <div class="field">
-          <label>Размер M — количество</label>
-          <input type="number" min="0" placeholder="0">
-        </div>
-        <div class="field">
-          <label>Размер L — количество</label>
-          <input type="number" min="0" placeholder="0">
-        </div>
-        <div class="field">
-          <label>Размер XL — количество</label>
-          <input type="number" min="0" placeholder="0">
-        </div>
-        <div class="field">
-          <label>Размер XXL — количество</label>
-          <input type="number" min="0" placeholder="0">
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn" type="submit">Подготовить товар</button>
-        <button class="btn secondary" type="reset">Очистить форму</button>
-      </div>
-    </form>
-  </div>
+<section class="page active" id="products">
+  <form class="box" id="productForm">
+    <div class="form-grid">
+      <div class="field full"><label>Название одежды</label>
+        <input id="name" maxlength="150" placeholder="Например, Мужская футболка" required></div>
+      <div class="field"><label>Цена (UZS)</label>
+        <input id="price" type="number" min="1" placeholder="150000" required></div>
+      <div class="field"><label>Категория</label>
+        <select id="category">
+          <option>Мужская одежда</option>
+          <option>Женская одежда</option>
+          <option>Детская одежда</option>
+          <option>Обувь</option>
+          <option>Аксессуары</option>
+        </select></div>
+      <div class="field full"><label>Цвет</label>
+        <input id="color" placeholder="Чёрный, белый..."></div>
+      <div class="field full"><label>Описание</label>
+        <textarea id="description" placeholder="Модель, материал..."></textarea></div>
+      <div class="field full"><label>Фотография одежды</label>
+        <input id="photo" type="file" accept="image/*" required></div>
+      <div class="field"><label>Размер S, шт.</label><input type="number" min="0" data-size="S"></div>
+      <div class="field"><label>Размер M, шт.</label><input type="number" min="0" data-size="M"></div>
+      <div class="field"><label>Размер L, шт.</label><input type="number" min="0" data-size="L"></div>
+      <div class="field"><label>Размер XL, шт.</label><input type="number" min="0" data-size="XL"></div>
+      <div class="field"><label>Размер XXL, шт.</label><input type="number" min="0" data-size="XXL"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit" id="save">Сохранить товар</button>
+      <button class="btn secondary" type="reset">Очистить</button>
+    </div>
+  </form>
 </section>
 
 <section class="page" id="orders">
-  <div class="box">
-    <h2 class="section-title">Заказы покупателей</h2>
-    <p class="muted">После подключения таблицы заказов здесь появятся заказы, их состав и статусы.</p>
-  </div>
+  <div class="box">Заказы появятся здесь, когда подключим оформление заказа.</div>
 </section>
 
 <section class="page" id="stock">
-  <div class="box">
-    <h2 class="section-title">Размеры и склад</h2>
-    <p class="muted">Здесь будет управление количеством одежды отдельно по каждому размеру и цвету.</p>
-  </div>
+  <div class="box">Склад по размерам и цветам сделаем следующим этапом.</div>
 </section>
 
 <section class="page" id="editor">
   <div class="box">
-    <h2 class="section-title">Редактор сайта</h2>
     <div class="form-grid">
-      <div class="field">
-        <label>Название магазина</label>
-        <input id="siteName" value="BEK STORE">
-      </div>
-      <div class="field">
-        <label>Текст главного баннера</label>
-        <input id="bannerText" placeholder="Новая коллекция">
-      </div>
-      <div class="field full">
-        <label>Текст приветствия</label>
-        <textarea id="welcomeText" placeholder="Добро пожаловать в наш магазин"></textarea>
-      </div>
+      <div class="field full"><label>Название магазина</label><input id="siteName" value="BEK STORE"></div>
+      <div class="field full"><label>Текст баннера</label><input id="bannerText" placeholder="Новая коллекция"></div>
     </div>
-    <div class="actions">
-      <button class="btn" id="updatePreview">Обновить предпросмотр</button>
-    </div>
-    <p class="muted">Публикация изменений появится после подключения настроек сайта к Supabase.</p>
+    <p class="muted">Пока это только предпросмотр, в магазине ничего не меняется.</p>
+    <h2 id="previewName">BEK STORE</h2>
+    <h3 id="previewBanner">Новая коллекция</h3>
   </div>
 </section>
 
-<section class="page" id="preview">
-  <div class="box">
-    <h2 class="section-title">Предпросмотр магазина</h2>
-    <div class="preview">
-      <h2 id="previewName">BEK STORE</h2>
-      <h3 id="previewBanner">Новая коллекция</h3>
-      <p id="previewWelcome">Добро пожаловать в наш магазин одежды</p>
-      <p class="muted">Предварительный вид — пока без публикации.</p>
-    </div>
-  </div>
-</section>
-</main>
-</div>
-
-<nav class="mobile-nav">
-  <button class="active" data-page="dashboard">⌂<br>Главная</button>
-  <button data-page="products">▣<br>Одежда</button>
+<nav>
+  <button class="active" data-page="products">▣<br>Одежда</button>
   <button data-page="orders">▤<br>Заказы</button>
+  <button data-page="stock">▦<br>Склад</button>
   <button data-page="editor">✎<br>Сайт</button>
 </nav>
+</div>
 
 <script>
-const titles = {
-  dashboard:"Главная панель",
-  products:"Управление одеждой",
-  orders:"Заказы покупателей",
-  stock:"Размеры и склад",
-  editor:"Редактор сайта",
-  preview:"Предпросмотр магазина"
-};
+const $ = id => document.getElementById(id);
+const titles = {products:"Добавить одежду", orders:"Заказы", stock:"Размеры и склад", editor:"Редактор сайта"};
 
-function showPage(page){
-  document.querySelectorAll(".page").forEach(el=>{
-    el.classList.toggle("active",el.id===page);
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.onclick = () => {
+    const page = button.dataset.page;
+    document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === page));
+    document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active", el === button));
+    $("pageTitle").textContent = titles[page];
+    window.scrollTo(0, 0);
+  };
+});
+
+$("siteName").oninput = e => $("previewName").textContent = e.target.value || "BEK STORE";
+$("bannerText").oninput = e => $("previewBanner").textContent = e.target.value || "Новая коллекция";
+
+const tg = window.Telegram?.WebApp;
+const db = window.supabase.createClient(
+  "https://jqsardcceauuxehpwgrg.supabase.co",
+  "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w"
+);
+
+async function call(action, payload = {}) {
+  const { data, error } = await db.functions.invoke("bright-responder", {
+    body: { initData: tg.initData, action, ...payload }
   });
-  document.querySelectorAll("[data-page]").forEach(el=>{
-    el.classList.toggle("active",el.dataset.page===page);
-  });
-  document.getElementById("pageTitle").textContent=titles[page];
-  window.scrollTo(0,0);
+  if (error) {
+    let message = error.message;
+    try { message = (await error.context.json()).error || message; } catch {}
+    throw new Error(message);
+  }
+  return data;
 }
 
-document.querySelectorAll("[data-page]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    showPage(button.dataset.page);
-  });
-});
+// сжимаем фото перед загрузкой
+async function toJpeg(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * k);
+  canvas.height = Math.round(img.height * k);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
 
-document.getElementById("productForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  alert("Форма готова. Сначала подключим безопасное сохранение через Supabase.");
-});
+async function checkTelegramAdmin() {
+  if (!tg?.initData) {
+    $("gate").textContent = "Открой эту страницу через Telegram.";
+    return;
+  }
+  tg.ready();
+  tg.expand();
+  try {
+    const result = await call("verify_admin");
+    if (!result.authorized) {
+      $("gate").textContent = "Доступ закрыт.";
+      return;
+    }
+    $("gate").hidden = true;
+    $("app").hidden = false;
+  } catch (error) {
+    $("gate").textContent = "Ошибка: " + error.message;
+  }
+}
 
-document.getElementById("updatePreview").addEventListener("click",()=>{
-  document.getElementById("previewName").textContent=
-    document.getElementById("siteName").value || "BEK STORE";
-  document.getElementById("previewBanner").textContent=
-    document.getElementById("bannerText").value || "Новая коллекция";
-  document.getElementById("previewWelcome").textContent=
-    document.getElementById("welcomeText").value || "Добро пожаловать в наш магазин одежды";
-  showPage("preview");
-});
+$("productForm").onsubmit = async event => {
+  event.preventDefault();
+  const form = event.target;
+  const save = $("save");
+  const sizes = [...form.querySelectorAll("[data-size]")]
+    .filter(input => Number(input.value) > 0)
+    .map(input => input.dataset.size + ": " + input.value)
+    .join(", ");
+  const color = $("color").value.trim();
+  const description = [
+    $("description").value.trim(),
+    color && "Цвет: " + color,
+    sizes && "Размеры: " + sizes
+  ].filter(Boolean).join("\n");
+
+  save.disabled = true;
+  save.textContent = "Сохраняю...";
+  try {
+    const uploaded = await call("upload_image", {
+      imageBase64: await toJpeg($("photo").files[0]),
+      imageType: "image/jpeg"
+    });
+    await call("add_product", {
+      name: $("name").value,
+      price: Number($("price").value),
+      category: $("category").value,
+      description,
+      image_url: uploaded.image_url
+    });
+    form.reset();
+    tg.showAlert("Товар добавлен ✅");
+  } catch (error) {
+    tg.showAlert("Ошибка: " + error.message);
+  }
+  save.disabled = false;
+  save.textContent = "Сохранить товар";
+};
+
+checkTelegramAdmin();
 </script>
 </body>
 </html>
