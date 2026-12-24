@@ -129,188 +129,356 @@ h2{font-size:20px;margin:24px 0 14px}
 </div>
 
 <script>
-const SUPABASE_URL = "https://jqsardcceauuxehpwgrg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DomOeXNNcYqR0kbspyJ2Rw_7Les9G-w";
-const ORDER_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/clever-endpoint`;
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
 
-const SIZES = ["S","M","L","XL","XXL"];
-const COUNTRIES = [
- {id:"all",flag:"🌍",ru:"Все страны",uz:"Barcha davlatlar"},
- {id:"china",flag:"🇨🇳",ru:"Китай",uz:"Xitoy"},
- {id:"usa",flag:"🇺🇸",ru:"США",uz:"AQSh"},
- {id:"turkey",flag:"🇹🇷",ru:"Турция",uz:"Turkiya"}
-];
-let allProducts = [], loadState = "loading", cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
-let activeCategory = "all", activeCountry = "all", lang = "ru";
-let isAdmin = false, selectedSize = null, openedId = null, orderBusy = false;
-const $ = id => document.getElementById(id);
-const money = v => new Intl.NumberFormat("uz-UZ").format(Number(v)||0) + " so‘m";
-const escapeHTML = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const findProduct = id => allProducts.find(p => String(p.id) === String(id));
-const availableSizes = p => SIZES.filter(s => Number(p.sizes?.[s]) > 0);
-const stockFor = (p,size) => size ? Number(p.sizes?.[size] || 0) : Infinity;
-const tr = key => translations[lang][key] || key;
+ size = size || null;
+ const key = size ? `${id}-${size}` : String(id);
+ const product = findProduct(id);
+ const stock = stockFor(product, size);
+ const current = Number(cart[key]?.quantity || 0);
 
-const translations = {
- ru:{
-  heroTitle:"Покупки со всего мира",heroText:"Китай · Турция · США — теперь в одном месте",heroButton:"Смотреть товары",
-  search:"Найти товар...",countryTitle:"Каталог стран",categories:"Категории",popular:"Популярные товары",
-  all:"Все товары",add:"В корзину",color:"Цвет",size:"Размер",chooseSize:"Выберите размер",added:"Добавлено в корзину",
-  maxStock:"Больше нет в наличии",noDescription:"Описания пока нет",home:"Главная",catalog:"Каталог",cart:"Корзина",
-  profile:"Профиль",cartTitle:"Моя корзина",total:"Итого",empty:"Товаров пока нет",emptyCart:"Корзина пуста",
-  loading:"Загружаем товары...",error:"Не удалось загрузить товары. Попробуйте обновить страницу.",
-  noResults:"Товары не найдены",profileTitle:"Мой профиль",notTelegram:"Откройте магазин через Telegram, чтобы увидеть данные своего аккаунта.",
-  noName:"Пользователь Telegram",username:"Имя пользователя",telegramId:"Telegram ID",phone:"Номер телефона",
-  namePlaceholder:"Ваше имя",phonePlaceholder:"Номер телефона",addressPlaceholder:"Адрес доставки",
-  notePlaceholder:"Комментарий к заказу (необязательно)",checkoutButton:"Оформить заказ",
-  checkoutTelegram:"Для оформления заказа откройте магазин через Telegram.",cartRequired:"Сначала добавьте товары в корзину.",
-  orderSending:"Отправляем заказ...",orderSuccess:"Заказ №",orderSuccessTail:" успешно оформлен!",
-  orderError:"Не удалось оформить заказ. Проверьте данные и попробуйте ещё раз.",
-  orders:"Мои заказы",ordersLoading:"Загружаем ваши заказы...",ordersEmpty:"У вас пока нет заказов.",
-  ordersError:"Не удалось загрузить историю заказов.",orderDate:"Дата",orderStatus:"Статус",
-  orderTotal:"Сумма",orderItems:"Товары",countryAll:"Все страны",countryChina:"Китай",countryUsa:"США",countryTurkey:"Турция"
- },
- uz:{
-  heroTitle:"Butun dunyodan xaridlar",heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda",heroButton:"Mahsulotlarni ko‘rish",
-  search:"Mahsulot qidirish...",countryTitle:"Davlatlar katalogi",categories:"Kategoriyalar",popular:"Mashhur mahsulotlar",
-  all:"Barcha mahsulotlar",add:"Savatga",color:"Rangi",size:"O‘lcham",chooseSize:"O‘lchamni tanlang",added:"Savatga qo‘shildi",
-  maxStock:"Omborda boshqa qolmadi",noDescription:"Hozircha tavsif yo‘q",home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",
-  profile:"Profil",cartTitle:"Mening savatim",total:"Jami",empty:"Hozircha mahsulotlar yo‘q",emptyCart:"Savat bo‘sh",
-  loading:"Mahsulotlar yuklanmoqda...",error:"Mahsulotlarni yuklab bo‘lmadi. Sahifani yangilang.",
-  noResults:"Mahsulot topilmadi",profileTitle:"Mening profilim",notTelegram:"Hisob ma’lumotlarini ko‘rish uchun do‘konni Telegram orqali oching.",
-  noName:"Telegram foydalanuvchisi",username:"Foydalanuvchi nomi",telegramId:"Telegram ID",phone:"Telefon raqami",
-  namePlaceholder:"Ismingiz",phonePlaceholder:"Telefon raqami",addressPlaceholder:"Yetkazib berish manzili",
-  notePlaceholder:"Buyurtma uchun izoh (ixtiyoriy)",checkoutButton:"Buyurtma berish",
-  checkoutTelegram:"Buyurtma berish uchun do‘konni Telegram orqali oching.",cartRequired:"Avval savatga mahsulot qo‘shing.",
-  orderSending:"Buyurtma yuborilmoqda...",orderSuccess:"Buyurtma №",orderSuccessTail:" muvaffaqiyatli yuborildi!",
-  orderError:"Buyurtmani yuborib bo‘lmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring.",
-  orders:"Buyurtmalarim",ordersLoading:"Buyurtmalaringiz yuklanmoqda...",ordersEmpty:"Sizda hali buyurtmalar yo‘q.",
-  ordersError:"Buyurtmalar tarixini yuklab bo‘lmadi.",orderDate:"Sana",orderStatus:"Holati",
-  orderTotal:"Jami",orderItems:"Mahsulotlar",countryAll:"Barcha davlatlar",countryChina:"Xitoy",countryUsa:"AQSh",countryTurkey:"Turkiya"
- }
-};
+ if (current >= stock) return false;
 
-function openDrawer(id){$(id).classList.add("open");}
-function closeDrawer(id){$(id).classList.remove("open");}
-function goCatalog(){$("countryTitle").scrollIntoView({behavior:"smooth",block:"start"});}
+ cart[key] = {
+  id: product.id,
+  size,
+  quantity: current + 1
+ };
 
-async function checkAdmin(){
- if(!tg?.initData)return false;
+ saveCart();
+ renderCart();
+ return true;
+}
+
+function saveCart(){
  try{
-  const response=await fetch(`${SUPABASE_URL}/functions/v1/bright-responder`,{
-   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-   body:JSON.stringify({action:"verify_admin",initData:tg.initData})
-  });
-  const result=await response.json();
-  isAdmin=response.ok&&result.authorized===true;
- }catch(error){console.error("Admin check failed:",error);isAdmin=false;}
- return isAdmin;
+  localStorage.setItem("cart", JSON.stringify(cart));
+ }catch(error){
+  console.error("Cart save error:", error);
+ }
 }
 
-function applyLanguage(){
- const t=translations[lang];
- document.documentElement.lang=lang;
- $("langBtn").textContent=lang==="ru"?"UZ":"RU";
- const texts={heroTitle:t.heroTitle,heroText:t.heroText,heroButton:t.heroButton,countryTitle:t.countryTitle,
-  categoryTitle:t.categories,catalog:t.popular,navHome:t.home,navCatalog:t.catalog,navCart:t.cart,
-  navProfile:t.profile,cartTitle:t.cartTitle,profileTitle:t.profileTitle,checkoutButton:t.checkoutButton};
- for(const [id,value] of Object.entries(texts))$(id).textContent=value;
- $("searchInput").placeholder=t.search;
- $("customerName").placeholder=t.namePlaceholder;
- $("customerPhone").placeholder=t.phonePlaceholder;
- $("customerAddress").placeholder=t.addressPlaceholder;
- $("customerNote").placeholder=t.notePlaceholder;
- renderCountryCatalog();renderCategories();renderProducts();renderCart();renderProduct();
+function changeCart(key, delta){
+ const item = cart[key];
+ if(!item)return;
+
+ const product = findProduct(item.id);
+ if(!product)return;
+
+ const stock = stockFor(product,item.size);
+ const next = Number(item.quantity) + delta;
+
+ if(next <= 0){
+  delete cart[key];
+ }else if(next <= stock){
+  item.quantity = next;
+ }
+
+ saveCart();
+ renderCart();
 }
-function renderCountryCatalog(){
- const labels={all:tr("countryAll"),china:tr("countryChina"),usa:tr("countryUsa"),turkey:tr("countryTurkey")};
- $("countryCatalog").innerHTML=COUNTRIES.map(c=>
-  `<button class="country ${activeCountry===c.id?"active":""}" data-country="${c.id}" onclick="chooseCountry(this.dataset.country)">
-   <span class="flag">${c.flag}</span><span>${escapeHTML(labels[c.id])}</span></button>`).join("");
+
+function removeCartItem(key){
+ delete cart[key];
+ saveCart();
+ renderCart();
 }
-function chooseCountry(country){
- activeCountry=COUNTRIES.some(c=>c.id===country)?country:"all";
- renderCountryCatalog();renderProducts();
- $("catalog").scrollIntoView({behavior:"smooth",block:"start"});
+
+function cartTotal(){
+ return Object.values(cart).reduce((sum,item)=>{
+  const product = findProduct(item.id);
+  if(!product)return sum;
+  return sum + Number(product.price || 0) * Number(item.quantity || 0);
+ },0);
 }
-function renderCategories(){
- const names=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
- const button=(value,label)=>`<button class="cat ${activeCategory===value?"active":""}" data-cat="${escapeHTML(value)}" onclick="chooseCategory(this.dataset.cat)">${escapeHTML(label)}</button>`;
- $("categories").innerHTML=button("all",tr("all"))+names.map(n=>button(n,n)).join("");
-}
-function chooseCategory(name){activeCategory=name;renderCategories();renderProducts();}
-function renderProducts(){
- const box=$("products"),t=translations[lang];
- if(loadState!=="ready"){box.innerHTML=`<div class="empty">${loadState==="error"?t.error:t.loading}</div>`;return;}
- const search=$("searchInput").value.toLowerCase().trim();
- const list=allProducts.filter(p=>
-  (activeCountry==="all"||String(p.origin_country||"").toLowerCase()===activeCountry)&&
-  (activeCategory==="all"||p.category===activeCategory)&&
-  `${p.name||""} ${p.category||""} ${p.description||p.discription||""}`.toLowerCase().includes(search));
- if(!list.length){box.innerHTML=`<div class="empty">${allProducts.length?t.noResults:t.empty}</div>`;return;}
- box.innerHTML=list.map(p=>`
-  <article class="product">
-   <img src="${escapeHTML(p.image_url||"")}" alt="${escapeHTML(p.name)}" data-id="${escapeHTML(p.id)}"
-    onclick="openProduct(this.dataset.id)" onerror="this.style.display='none'">
-   <div class="product-info">
-    <div class="product-name" data-id="${escapeHTML(p.id)}" onclick="openProduct(this.dataset.id)">${escapeHTML(p.name)}</div>
-    <div class="product-category">${escapeHTML(p.category||"")}</div>
-    <div class="price">${money(p.price)}</div>
-    <button class="add" data-id="${escapeHTML(p.id)}" onclick="addToCart(this.dataset.id)">${t.add}</button>
+
+function renderCart(){
+ const box = $("cartItems");
+ if(!box)return;
+
+ const items = Object.entries(cart);
+ const count = items.reduce((sum,[key,item])=>sum+Number(item.quantity||0),0);
+
+ $("cartCount").textContent = count;
+
+ if(!items.length){
+  box.innerHTML = `<div class="empty">${tr("emptyCart")}</div>`;
+  $("cartTotal").textContent = `${tr("total")}: ${money(0)}`;
+  return;
+ }
+
+ box.innerHTML = items.map(([key,item])=>{
+  const product = findProduct(item.id);
+  if(!product)return "";
+
+  const title = escapeHTML(product.name || "");
+  const sizeText = item.size
+   ? `${tr("size")}: ${escapeHTML(item.size)}`
+   : "";
+
+  return `
+   <div class="cart-item">
+    <div style="flex:1;min-width:0">
+     <b>${title}</b>
+     <div class="order-line">${sizeText}</div>
+     <div class="price">${money(product.price)}</div>
+     <div class="qty">
+      <button type="button" data-key="${escapeHTML(key)}"
+       onclick="changeCart(this.dataset.key,-1)">−</button>
+      <b>${Number(item.quantity)}</b>
+      <button type="button" data-key="${escapeHTML(key)}"
+       onclick="changeCart(this.dataset.key,1)">+</button>
+      <button type="button" data-key="${escapeHTML(key)}"
+       onclick="removeCartItem(this.dataset.key)">✕</button>
+     </div>
+    </div>
    </div>
-  </article>`).join("");
+  `;
+ }).join("");
+
+ $("cartTotal").textContent = `${tr("total")}: ${money(cartTotal())}`;
 }
-async function loadProducts(){
- try{
-  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-  if(error)throw error;
-  allProducts=(data||[]).filter(p=>p.in_stock!==false);
-  loadState="ready";syncCart();
- }catch(error){console.error(error);loadState="error";}
- renderCountryCatalog();renderCategories();renderProducts();renderCart();
-}
-function syncCart(){
- const clean={};
- for(const item of Object.values(cart)){
-  const id=item.id??item.product?.id,p=findProduct(id);if(!p)continue;
-  const size=item.size||null,stock=stockFor(p,size);
-  const quantity=Math.min(Math.max(0,Number(item.quantity)||0),stock);
-  if(quantity>0)clean[size?id+"-"+size:String(id)]={id,size,quantity};
+
+async function submitOrder(event){
+ event.preventDefault();
+
+ if(orderBusy)return;
+
+ if(!tg?.initData){
+  $("checkoutInfo").textContent = tr("checkoutTelegram");
+  return;
  }
- cart=clean;
+
+ const items = Object.values(cart);
+ if(!items.length){
+  $("checkoutInfo").textContent = tr("cartRequired");
+  return;
+ }
+
+ const customerName = $("customerName").value.trim();
+ const phone = $("customerPhone").value.trim();
+ const address = $("customerAddress").value.trim();
+ const note = $("customerNote").value.trim();
+
+ if(!customerName || !phone || !address){
+  $("checkoutInfo").textContent = tr("orderError");
+  return;
+ }
+
+ const orderItems = items.map(item=>({
+  products_id: item.id,
+  quantity: Number(item.quantity),
+  selected_size: item.size || null,
+  selected_color: findProduct(item.id)?.color || null
+ }));
+
+ orderBusy = true;
+ $("checkoutButton").disabled = true;
+ $("checkoutInfo").textContent = tr("orderSending");
+
+ try{
+  const response = await fetch(ORDER_FUNCTION_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY
+   },
+   body:JSON.stringify({
+    action:"create",
+    initData:tg.initData,
+    customer_name:customerName,
+    phone,
+    address,
+    customer_note:note,
+    items:orderItems
+   })
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error(result.error || result.message || "Order failed");
+  }
+
+  cart = {};
+  saveCart();
+  renderCart();
+  $("checkoutForm").reset();
+
+  $("checkoutInfo").textContent =
+   `${tr("orderSuccess")} ${result.order_id}${tr("orderSuccessTail")}`;
+
+  await loadOrders();
+
+ }catch(error){
+  console.error("Order error:",error);
+  $("checkoutInfo").textContent = tr("orderError");
+ }finally{
+  orderBusy = false;
+  $("checkoutButton").disabled = false;
+ }
 }
-function openProduct(id){
- const p=findProduct(id);if(!p)return;
- openedId=id;const sizes=availableSizes(p);
- selectedSize=sizes.length===1?sizes[0]:null;
- renderProduct();openDrawer("productDrawer");
+
+function openProfile(){
+ renderProfile();
+ openDrawer("profileDrawer");
 }
-function renderProduct(){
- const p=findProduct(openedId);if(!p)return;
- const t=translations[lang],sizes=availableSizes(p),needSize=sizes.length&&!selectedSize;
- $("detailName").textContent=p.name||"";
- $("detailContent").innerHTML=`
-  <img class="detail-img" src="${escapeHTML(p.image_url||"")}" alt="" onerror="this.style.display='none'">
-  <div class="price">${money(p.price)}</div>
-  ${p.color?`<p>${t.color}: ${escapeHTML(p.color)}</p>`:""}
-  <p class="detail-text">${escapeHTML(p.description||p.discription||t.noDescription)}</p>
-  ${sizes.length?`<b>${t.size}:</b><div class="sizes">${sizes.map(s=>`<button class="size ${selectedSize===s?"active":""}" onclick="chooseSize('${s}')">${s}</button>`).join("")}</div>`:""}
-  <button class="add" id="detailAdd" onclick="addFromProduct()" ${needSize?"disabled":""}>${needSize?t.chooseSize:t.add}</button>`;
+
+function renderProfile(){
+ const user = tg?.initDataUnsafe?.user;
+ const box = $("profileContent");
+
+ if(!user){
+  box.innerHTML = `
+   <div class="profile-card">
+    <p>${tr("notTelegram")}</p>
+   </div>
+  `;
+  return;
+ }
+
+ const fullName = [user.first_name,user.last_name]
+  .filter(Boolean).join(" ") || tr("noName");
+
+ const avatar = user.photo_url
+  ? `<img src="${escapeHTML(user.photo_url)}" alt="">`
+  : "👤";
+
+ box.innerHTML = `
+  <div class="profile-card">
+   <div class="avatar">${avatar}</div>
+   <div class="profile-name">${escapeHTML(fullName)}</div>
+   <div class="profile-detail">
+    ${tr("username")}: ${user.username
+     ? "@"+escapeHTML(user.username)
+     : "—"}
+   </div>
+   <div class="profile-detail">
+    ${tr("telegramId")}: ${escapeHTML(user.id)}
+   </div>
+   <button class="add" style="margin-top:18px"
+    onclick="loadOrders()">${tr("orders")}</button>
+  </div>
+  <div id="ordersContent"></div>
+ `;
 }
-function chooseSize(size){selectedSize=size;renderProduct();}
-function addFromProduct(){
- const ok=putInCart(openedId,selectedSize);
- $("detailAdd").textContent=ok?tr("added")+" ✓":tr("maxStock");
+
+async function loadOrders(){
+ const box = $("ordersContent");
+ if(!box)return;
+
+ if(!tg?.initData){
+  box.innerHTML = `<div class="notice">${tr("notTelegram")}</div>`;
+  return;
+ }
+
+ box.innerHTML = `<div class="status">${tr("ordersLoading")}</div>`;
+
+ try{
+  const response = await fetch(ORDER_FUNCTION_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY
+   },
+   body:JSON.stringify({
+    action:"list",
+    initData:tg.initData
+   })
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || result.success === false){
+   throw new Error(result.error || "Orders request failed");
+  }
+
+  const orders = Array.isArray(result.orders)
+   ? result.orders
+   : [];
+
+  if(!orders.length){
+   box.innerHTML = `<div class="empty">${tr("ordersEmpty")}</div>`;
+   return;
+  }
+
+  box.innerHTML = `
+   <h2>${tr("orders")}</h2>
+   ${orders.map(order=>{
+    const date = order.created_at
+     ? new Date(order.created_at).toLocaleString(
+        lang==="ru"?"ru-RU":"uz-UZ"
+       )
+     : "—";
+
+    const orderItems = order.order_items || order.items || [];
+
+    const itemHTML = orderItems.map(item=>{
+     const name = item.product_name ||
+      item.name ||
+      item.product?.name ||
+      `#${item.products_id || item.product_id || ""}`;
+
+     return `
+      <div class="order-line">
+       ${escapeHTML(name)}
+       × ${Number(item.quantity || 0)}
+       ${item.selected_size
+        ? " · "+escapeHTML(item.selected_size)
+        : ""}
+      </div>
+     `;
+    }).join("");
+
+    return `
+     <div class="order-card">
+      <b>${tr("orderSuccess")} ${escapeHTML(order.id)}</b>
+      <div class="order-line">
+       ${tr("orderDate")}: ${escapeHTML(date)}
+      </div>
+      <div class="order-line">
+       ${tr("orderStatus")}: ${escapeHTML(order.status || "—")}
+      </div>
+      <div class="order-line">
+       ${tr("orderTotal")}: ${money(order.total_price ?? order.total)}
+      </div>
+      <div class="order-line"><b>${tr("orderItems")}:</b></div>
+      ${itemHTML || `<div class="order-line">—</div>`}
+     </div>
+    `;
+   }).join("")}
+  `;
+
+ }catch(error){
+  console.error("Orders error:",error);
+  box.innerHTML = `<div class="notice">${tr("ordersError")}</div>`;
+ }
 }
-function addToCart(id){
- const p=findProduct(id);if(!p)return;
- if(availableSizes(p).length){openProduct(id);return;}
- putInCart(id,null);
-}
-function putInCart(id,size){
- if(!findProduct(id))return false;
- const key=
+
+// Переключение языка
+$("langBtn").addEventListener("click",()=>{
+ lang = lang==="ru" ? "uz" : "ru";
+ applyLanguage();
+});
+
+// Поиск товаров
+$("searchInput").addEventListener("input",renderProducts);
+
+// Оформление заказа
+$("checkoutForm").addEventListener("submit",submitOrder);
+
+// Закрытие боковых окон клавишей Escape
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  document.querySelectorAll(".drawer.open").forEach(drawer=>{
+   closeDrawer(drawer.id);
+  });
+ }
+});
+
+// Запуск магазина
+applyLanguage();
+checkAdmin();
+loadProducts();
+</script>
+</body>
+</html>
