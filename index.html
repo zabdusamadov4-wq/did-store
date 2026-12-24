@@ -124,6 +124,16 @@ h2 {font-size:20px;margin:24px 0 14px}
   width:100%;padding:13px;border:0;border-radius:10px;
   background:var(--brown);color:white;margin-top:18px;
 }
+.product img,.product-name {cursor:pointer}
+#productDrawer .drawer-content {max-width:650px;height:100%;border-radius:0;margin:0 auto}
+.gallery {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:15px;background:#eee5d9;scrollbar-width:none}
+.detail-img {flex:0 0 100%;width:100%;height:55vh;object-fit:contain;scroll-snap-align:start}
+.photo-count {text-align:center;color:var(--muted);font-size:13px;margin:8px 0}
+.detail-text {line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.sizes {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.size {min-width:48px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--brown)}
+.size.active {background:var(--brown);color:white}
+.add:disabled {opacity:.5}
 @media(min-width:650px) {
   .products {grid-template-columns:repeat(4,minmax(0,1fr))}
   .hero {min-height:240px}
@@ -177,6 +187,15 @@ h2 {font-size:20px;margin:24px 0 14px}
     <div id="cartItems"></div>
     <div class="total" id="cartTotal">Итого: 0 so‘m</div>
     <p class="status" id="checkoutInfo">Оформление заказа скоро появится.</p>
+  </div>
+</div>
+
+<div class="drawer" id="productDrawer" onclick="if(event.target===this)closeProduct()">
+  <div class="drawer-content">
+    <div class="drawer-head">
+      <button class="close" onclick="closeProduct()">←</button>
+    </div>
+    <div id="detailContent"></div>
   </div>
 </div>
 
@@ -252,6 +271,7 @@ const translations = {
   popular:"Популярные товары",
   all:"Все товары",
   add:"В корзину",
+  color:"Цвет",size:"Размер",chooseSize:"Выберите размер",added:"Добавлено в корзину",noDescription:"Описания пока нет",
   home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",
   cartTitle:"Моя корзина",total:"Итого",
   empty:"Товаров пока нет",
@@ -280,6 +300,7 @@ const translations = {
   popular:"Mashhur mahsulotlar",
   all:"Barcha mahsulotlar",
   add:"Savatga",
+  color:"Rangi",size:"O‘lcham",chooseSize:"O‘lchamni tanlang",added:"Savatga qo‘shildi",noDescription:"Hozircha tavsif yo‘q",
   home:"Bosh sahifa",catalog:"Katalog",cart:"Savat",profile:"Profil",
   cartTitle:"Mening savatim",total:"Jami",
   empty:"Hozircha mahsulotlar yo‘q",
@@ -331,6 +352,7 @@ function applyLanguage() {
  renderCategories();
  renderProducts();
  renderCart();
+ renderProduct();
 }
 
 document.getElementById("langBtn").addEventListener("click",()=>{
@@ -375,10 +397,10 @@ function renderProducts() {
   const image=p.image_url||"";
   return `
    <article class="product">
-    <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}"
+    <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onclick="openProduct(${Number(p.id)})"
       onerror="this.style.display='none'">
     <div class="product-info">
-     <div class="product-name">${escapeHTML(p.name)}</div>
+     <div class="product-name" onclick="openProduct(${Number(p.id)})">${escapeHTML(p.name)}</div>
      <div class="product-category">${escapeHTML(p.category||"")}</div>
      <div class="price">${money(p.price)}</div>
      <button class="add" onclick="addToCart(${Number(p.id)})">${t.add}</button>
@@ -393,7 +415,7 @@ async function loadProducts() {
  const box=document.getElementById("products");
  box.innerHTML=`<div class="status">${translations[lang].loading}</div>`;
  const {data,error}=await db.from("products")
-   .select("id,name,price,category,image_url,in_stock,created_at")
+   .select("*")
    .order("created_at",{ascending:false});
 
  if(error) {
@@ -406,18 +428,93 @@ async function loadProducts() {
  renderProducts();
 }
 
-function addToCart(id) {
- const product=allProducts.find(p=>Number(p.id)===Number(id));
- if(!product) return;
- if(!cart[id]) cart[id]={product,quantity:0};
- cart[id].quantity++;
- renderCart();
+const SIZES=["S","M","L","XL","XXL"];
+let selectedSize=null;
+let openedId=null;
+
+function findProduct(id) {
+ return allProducts.find(p=>Number(p.id)===Number(id));
+}
+function availableSizes(p) {
+ return SIZES.filter(size=>Number(p.sizes?.[size])>0);
 }
 
-function changeQty(id,delta) {
- if(!cart[id]) return;
- cart[id].quantity+=delta;
- if(cart[id].quantity<=0) delete cart[id];
+function openProduct(id) {
+ const p=findProduct(id);
+ if(!p) return;
+ openedId=id;
+ const sizes=availableSizes(p);
+ selectedSize=sizes.length===1?sizes[0]:null;
+ renderProduct();
+ document.getElementById("productDrawer").classList.add("open");
+ document.querySelector("#productDrawer .drawer-content").scrollTop=0;
+ const gallery=document.querySelector(".gallery");
+ if(gallery) gallery.scrollLeft=0;
+}
+
+function renderProduct() {
+ const p=findProduct(openedId);
+ if(!p) return;
+ const t=translations[lang];
+ const sizes=availableSizes(p);
+ const description=p.discription||p.description||t.noDescription;
+ const images=(Array.isArray(p.images)&&p.images.length?p.images:[p.image_url]).filter(Boolean);
+ const position=document.querySelector(".gallery")?.scrollLeft||0;
+ document.getElementById("detailContent").innerHTML=`
+  <div class="gallery" onscroll="showPhotoNumber(this)">${images.map(url=>
+    `<img class="detail-img" src="${escapeHTML(url)}" alt="">`).join("")}</div>
+  ${images.length>1?`<div class="photo-count" id="photoCount">1 / ${images.length}</div>`:""}
+  <h2>${escapeHTML(p.name)}</h2>
+  <div class="price">${money(p.price)}</div>
+  ${p.color?`<p>${t.color}: ${escapeHTML(p.color)}</p>`:""}
+  <p class="detail-text">${escapeHTML(description)}</p>
+  ${sizes.length?`<b>${t.size}:</b><div class="sizes">${sizes.map(size=>
+    `<button class="size ${selectedSize===size?"active":""}" onclick="chooseSize('${size}')">${size}</button>`).join("")}</div>`:""}
+  <button class="add" id="detailAdd" onclick="addFromProduct()" ${sizes.length&&!selectedSize?"disabled":""}>
+   ${sizes.length&&!selectedSize?t.chooseSize:t.add}</button>`;
+ const gallery=document.querySelector(".gallery");
+ gallery.scrollLeft=position;
+ showPhotoNumber(gallery);
+}
+
+function showPhotoNumber(gallery) {
+ const counter=document.getElementById("photoCount");
+ if(counter) counter.textContent=(Math.round(gallery.scrollLeft/gallery.clientWidth)+1||1)+" / "+gallery.children.length;
+}
+
+function chooseSize(size) {
+ selectedSize=size;
+ renderProduct();
+}
+function closeProduct() {
+ document.getElementById("productDrawer").classList.remove("open");
+}
+function addFromProduct() {
+ putInCart(openedId,selectedSize);
+ document.getElementById("detailAdd").textContent=translations[lang].added+" ✓";
+}
+
+function addToCart(id) {
+ const product=findProduct(id);
+ if(!product) return;
+ if(availableSizes(product).length) openProduct(id);
+ else putInCart(id,null);
+}
+
+function putInCart(id,size) {
+ const product=findProduct(id);
+ if(!product) return;
+ const key=size?id+"-"+size:String(id);
+ if(!cart[key]) cart[key]={product,size,quantity:0};
+ changeQty(key,1);
+}
+
+function changeQty(key,delta) {
+ const item=cart[key];
+ if(!item) return;
+ const stock=item.size?Number(item.product.sizes?.[item.size]||0):Infinity;
+ item.quantity=Math.min(item.quantity+delta,stock);
+ if(item.quantity<=0) delete cart[key];
  renderCart();
 }
 
@@ -435,16 +532,16 @@ function renderCart() {
   box.innerHTML=`<div class="status">${translations[lang].emptyCart}</div>`;
   return;
  }
- box.innerHTML=entries.map(item=>`
+ box.innerHTML=Object.entries(cart).map(([key,item])=>`
   <div class="cart-item">
    <div>
     <b>${escapeHTML(item.product.name)}</b><br>
-    <small>${money(item.product.price)}</small>
+    <small>${item.size?translations[lang].size+": "+escapeHTML(item.size)+" · ":""}${money(item.product.price)}</small>
    </div>
    <div class="qty">
-    <button onclick="changeQty(${Number(item.product.id)},-1)">−</button>
+    <button onclick="changeQty('${escapeHTML(key)}',-1)">−</button>
     ${item.quantity}
-    <button onclick="changeQty(${Number(item.product.id)},1)">+</button>
+    <button onclick="changeQty('${escapeHTML(key)}',1)">+</button>
    </div>
   </div>
  `).join("");
@@ -454,48 +551,4 @@ function openCart() {
  document.getElementById("cartDrawer").classList.add("open");
 }
 function closeCart() {
- document.getElementById("cartDrawer").classList.remove("open");
-}
-
-function openProfile() {
- const box=document.getElementById("profileContent");
- const t=translations[lang];
- const user=tg?.initDataUnsafe?.user;
-
- if (!user) {
-  box.innerHTML=`
-   <div class="profile-card">
-    <div class="avatar">♙</div>
-    <div class="profile-name">${t.notTelegram}</div>
-   </div>`;
- } else {
-  const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ") || t.noName;
-  const username=user.username ? "@"+user.username : "—";
-  const photo=user.photo_url
-    ? `<img src="${escapeHTML(user.photo_url)}" alt="">`
-    : "♙";
-
-  box.innerHTML=`
-   <div class="profile-card">
-    <div class="avatar">${photo}</div>
-    <div class="profile-name">${escapeHTML(fullName)}</div>
-    <div class="profile-detail"><b>${t.username}:</b> ${escapeHTML(username)}</div>
-    <div class="profile-detail"><b>${t.telegramId}:</b> ${escapeHTML(user.id)}</div>
-    <div class="profile-detail"><b>${t.phone}:</b> ${t.phoneInfo}</div>
-    <div class="profile-detail"><b>${t.orders}:</b> ${t.ordersInfo}</div>
-   </div>`;
- }
-
- document.getElementById("profileDrawer").classList.add("open");
-}
-
-function closeProfile() {
- document.getElementById("profileDrawer").classList.remove("open");
-}
-
-applyLanguage();
-loadProducts();
-checkAdmin();
-</script>
-</body>
-</html>
+ document.getElementById("cartDrawer").classList.remove(
