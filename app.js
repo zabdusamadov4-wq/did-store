@@ -5,7 +5,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-const SIZES = ["S","M","L","XL","XXL"];
+const SIZES = ["S","M","L","XL","XXL","36","37","38","39","40","41","42","43","44","45","46"];
 let allProducts = [];
 let loadState = "loading";
 let cart = {};
