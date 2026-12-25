@@ -31,17 +31,21 @@ nav button.active{color:#dfbd79}
 #gate{text-align:center;padding:45px 20px}
 </style>
 <style>
-body{background:#f7f2e9;color:#49382b}
-.box{background:#fffdf9;border:0;border-radius:20px;box-shadow:0 4px 18px #0000000f}
-input,textarea,select{background:#f7f2e9;color:#49382b;border:1px solid #e9dfd1;border-radius:14px}
-label,.muted{color:#958473}
-.btn{background:#8a6a4c;color:#fff;border-radius:14px}
-.btn.secondary{background:#f1e8da;color:#8a6a4c}
-.btn.danger{background:#ffecee;color:#d92d45}
+/* новогодний дизайн */
+body{background:linear-gradient(180deg,#0b1d3a,#0f3d2e) fixed;min-height:100vh;color:#2a1c1c}
+#gate,#app>section>h2,#orderList,#productList{color:#ffe2a6}
+.box{background:#fffaf0;color:#2a1c1c;border:2px solid #f5c96b;border-radius:20px}
+input,textarea,select{background:#fff;color:#2a1c1c;border:1px solid #e6d3ae;border-radius:14px}
+label,.muted{color:#7a665c}
+.box .muted,.box label{color:#7a665c}
+.btn{background:linear-gradient(90deg,#c3172f,#e0364a);color:#fff;border-radius:14px}
+.btn.secondary{background:#0f5a3c;color:#fff}
+.btn.danger{background:#5c1620}
 #saveProduct,#saveSettings{width:100%;padding:15px}
-nav{background:#fffdf9;box-shadow:0 -4px 18px #00000014}
-nav button{color:#958473;padding:10px 12px;border-radius:12px}
-nav button.active{background:#8a6a4c;color:#fff}
+nav{background:#8e1022;border-top:3px solid #f5c96b}
+nav button{color:#ffe9e9;padding:8px 12px;border-radius:12px}
+nav button.active{background:#f5c96b;color:#4a2500}
+#app::before{content:"🎄 BEK STORE · С Новым годом! 🎅";display:block;text-align:center;color:#ffe2a6;font-weight:800;font-size:18px;padding:6px 0 14px}
 </style>
 </head>
 <body>
