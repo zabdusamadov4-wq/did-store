@@ -64,35 +64,56 @@ h2{font-size:20px;margin:24px 0 14px}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
 .size{min-width:48px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--brown)}
 @media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:240px}}
-.flake{display:none}
+/* НОВЫЙ ГОД: после праздников удалите этот блок и блок "snow" внизу */
+.hero{background:linear-gradient(120deg,#0f3d2e,#8e1f2f);position:relative}
+.hero::before{content:"🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵 🔴 🟡";position:absolute;top:6px;left:0;width:100%;overflow:hidden;white-space:nowrap;text-align:center;font-size:11px;animation:blink 1.4s infinite alternate}
+.hero::after{content:"🎄";position:absolute;right:18px;bottom:14px;font-size:54px}
+.logo::after{content:" 🎅"}
+@keyframes blink{to{opacity:.35}}
+.flake{position:fixed;top:-20px;z-index:4;color:#9dbbe0;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}.hero::before{animation:none}}
 /* СТИЛЬ МАРКЕТПЛЕЙСА */
-:root{--bg:#f7f2e9;--card:#fffdf9;--brown:#49382b;--muted:#958473;--accent:#8a6a4c;--line:#e9dfd1}
-.add,.cat.active,.size.active{background:#8a6a4c;color:#fff}
+:root{--bg:#f4f4f7;--card:#fff;--brown:#1f2030;--muted:#8a8c99;--accent:#7000ff;--line:#e8e8ee}
+.add,.cat.active,.size.active{background:#7000ff;color:#fff}
 .product{border:0;box-shadow:0 1px 8px #0000000f;display:flex;flex-direction:column}
 .product img{aspect-ratio:3/4}
 .product-info{display:flex;flex-direction:column;flex:1}
-.product-info .price{order:-1;font-size:17px;color:#8a6a4c;margin:0 0 5px}
+.product-info .price{order:-1;font-size:17px;color:#7000ff;margin:0 0 5px}
 .product-info .product-name{font-weight:400}
 .product-info .add{margin-top:auto;border-radius:12px}
 .search{position:sticky;top:76px;z-index:4;background:#fff}
-#detailContent .price{font-size:24px;color:#8a6a4c}
+#detailContent .price{font-size:24px;color:#7000ff}
 #detailAdd{position:sticky;bottom:0;padding:16px;font-size:16px;border-radius:14px;box-shadow:0 -4px 16px #0000001f}
 .mini{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
 .swatch{flex:none;width:72px;padding:3px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--brown);font-size:11px;overflow:hidden}
-.swatch.active{border-color:#8a6a4c;box-shadow:0 0 0 1px #8a6a4c}
+.swatch.active{border-color:#7000ff;box-shadow:0 0 0 1px #7000ff}
 .swatch img{display:block;width:100%;height:80px;object-fit:cover;border-radius:8px}
 .cart-photo{width:54px;height:70px;object-fit:cover;border-radius:8px}
-.bottom strong,.logo span{color:#8a6a4c}
+.bottom strong,.logo span{color:#7000ff}
 </style>
 <style>
-header{border:0;box-shadow:0 2px 14px #0000000d;border-radius:0 0 20px 20px}
-.lang{background:#f1e8da;border:0;color:#8a6a4c;font-weight:700}
-.hero{background:linear-gradient(125deg,#68503c,#8a6a4c 55%,#b99a78);border-radius:26px;box-shadow:0 12px 28px #8a6a4c40}
-.hero button{border-radius:30px}
-.search,.cat{border:0;box-shadow:0 2px 10px #0000000d}
-.cat{border-radius:14px}
-.product{border-radius:20px}
-.drawer-content{border-radius:28px 28px 0 0}
+/* новогодний дизайн */
+body{background:linear-gradient(180deg,#0b1d3a,#123a4a 50%,#0f3d2e) fixed;min-height:100vh}
+header{background:linear-gradient(90deg,#8e1022,#c3172f);border:0;border-bottom:3px solid #f5c96b}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;background:radial-gradient(circle,#ffd34d 3px,transparent 4px) 0 0/44px 10px,radial-gradient(circle,#5cff8f 3px,transparent 4px) 22px 0/44px 10px;animation:blink 1s infinite alternate}
+.logo{color:#fff}.logo span,.bottom strong{color:#f5c96b}
+.lang{background:#fff;border:2px solid #f5c96b;color:#8e1022;font-weight:700}
+.hero{background:linear-gradient(125deg,#c3172f,#7a0e22 55%,#0f5a3c);border:2px solid #f5c96b;border-radius:24px;box-shadow:0 0 30px #f5c96b55}
+.hero button{background:#f5c96b;color:#4a2500;border-radius:30px}
+main h2{color:#ffe2a6;font-weight:800}
+main .empty,main .status{color:#dfe9ff}
+.search{background:#fff;border:2px solid #f5c96b}
+.cat{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:30px}
+.cat.active{background:#f5c96b;color:#4a2500;border-color:#f5c96b;font-weight:700}
+.product{background:#fffaf0;border:2px solid #f5c96b;border-radius:20px}
+.product-info .price,#detailContent .price{color:#b3122c}
+.add,.size.active{background:linear-gradient(90deg,#c3172f,#e0364a);color:#fff}
+.swatch.active{border-color:#c3172f;box-shadow:0 0 0 1px #c3172f}
+.drawer-content{background:#fff8ec;border-top:4px solid #f5c96b}
+.bottom{background:#8e1022;border-top:3px solid #f5c96b}
+.bottom button{color:#ffe9e9}
+.flake{color:#fff;z-index:6;text-shadow:0 0 6px #fff}
 </style>
 </head>
 <body>
@@ -159,10 +180,6 @@ header{border:0;box-shadow:0 2px 14px #0000000d;border-radius:0 0 20px 20px}
 </div>
 
 <script src="texts.js?v=2"></script>
-<script>
-Object.assign(translations.ru, {heroTitle:"Покупки со всего мира", heroText:"Китай · Турция · США — теперь в одном месте"});
-Object.assign(translations.uz, {heroTitle:"Butun dunyodan xaridlar", heroText:"Xitoy · Turkiya · AQSh — hammasi bir joyda"});
-</script>
 <script src="app.js?v=9"></script>
 </body>
 </html>
