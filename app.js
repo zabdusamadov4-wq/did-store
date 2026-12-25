@@ -16,6 +16,16 @@ const COUNTRIES = {china:"🇨🇳", usa:"🇺🇸", turkey:"🇹🇷"};
 let lang = "ru";
 let isAdmin = false;
 let selectedSize = null;
+let selectedColor = null;
+const imagesOf = p => (Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]).filter(Boolean);
+/* Расцветки: названия из поля «Цвет» по порядку фото; без названий каждое фото = расцветка */
+const colorsOf = p => {
+ const names = String(p.color || "").split(/[,;\/]+/).map(c => c.trim()).filter(Boolean);
+ if (names.length > 1) return names;
+ const images = imagesOf(p);
+ return images.length > 1 ? images.map((_, i) => "№" + (i + 1)) : names;
+};
+const photoFor = (p, color) => imagesOf(p)[colorsOf(p).indexOf(color)] || p.image_url;
 let openedId = null;
 
 
@@ -151,7 +161,8 @@ function syncCart() {
   if (!p) continue;
   const size = item.size || null;
   const quantity = Math.min(item.quantity, stockFor(p, size));
-  if (quantity > 0) clean[size ? id+"-"+size : String(id)] = {id, size, quantity};
+  const color = item.color || null;
+  if (quantity > 0) clean[[id, size, color].filter(Boolean).join("-")] = {id, size, color, quantity};
  }
  cart = clean;
 }
@@ -162,6 +173,8 @@ function openProduct(id) {
  openedId = id;
  const sizes = availableSizes(p);
  selectedSize = sizes.length === 1 ? sizes[0] : null;
+ const colors = colorsOf(p);
+ selectedColor = colors.length === 1 ? colors[0] : null;
  renderProduct();
  openDrawer("productDrawer");
  document.querySelector("#productDrawer .drawer-content").scrollTop = 0;
@@ -181,6 +194,8 @@ function renderProduct() {
  const t = translations[lang];
  const sizes = availableSizes(p);
  const needSize = sizes.length && !selectedSize;
+ const colors = colorsOf(p);
+ const needColor = colors.length && !selectedColor;
  const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]).filter(Boolean);
  const position = document.querySelector(".gallery")?.scrollLeft || 0;
  $("detailContent").innerHTML = `
@@ -189,11 +204,13 @@ function renderProduct() {
   ${images.length > 1 ? `<div class="photo-count" id="photoCount">1 / ${images.length}</div>` : ""}
   <h2>${escapeHTML(p.name)}</h2>
   <div class="price">${money(p.price)}</div>
-  ${p.color?`<p>${t.color}: ${escapeHTML(p.color)}</p>`:""}
+  ${colors.length?`<b>${t.color}: ${escapeHTML(selectedColor || "")}</b><div class="mini">${colors.map((c, i) =>
+   `<button class="swatch ${selectedColor===c?"active":""}" onclick="chooseColor(${i})">${images[i]
+     ? `<img src="${escapeHTML(images[i])}" alt="${escapeHTML(c)}">` : ""}<span>${escapeHTML(c)}</span></button>`).join("")}</div>`:""}
   <p class="detail-text">${escapeHTML(p.discription || p.description || t.noDescription)}</p>
   ${sizes.length?`<b>${t.size}:</b><div class="sizes">${sizes.map(s =>
    `<button class="size ${selectedSize===s?"active":""}" onclick="chooseSize('${s}')">${s}</button>`).join("")}</div>`:""}
-  <button class="add" id="detailAdd" onclick="addFromProduct()" ${needSize?"disabled":""}>${needSize?t.chooseSize:t.add}</button>`;
+  <button class="add" id="detailAdd" onclick="addFromProduct()" ${needSize||needColor?"disabled":""}>${needSize?t.chooseSize:needColor?t.color+" ?":t.add}</button>`;
  const gallery = document.querySelector(".gallery");
  gallery.scrollLeft = position;
  showPhotoNumber(gallery);
@@ -204,22 +221,29 @@ function chooseSize(size) {
  renderProduct();
 }
 
+function chooseColor(index) {
+ selectedColor = colorsOf(findProduct(openedId))[index];
+ renderProduct();
+ const gallery = document.querySelector(".gallery");
+ gallery.scrollTo({left:index * gallery.clientWidth, behavior:"smooth"});
+}
+
 function addFromProduct() {
  const t = translations[lang];
- $("detailAdd").textContent = putInCart(openedId, selectedSize) ? t.added+" ✓" : t.maxStock;
+ $("detailAdd").textContent = putInCart(openedId, selectedSize, selectedColor) ? t.added+" ✓" : t.maxStock;
 }
 
 function addToCart(id) {
  const p = findProduct(id);
  if (!p) return;
- if (availableSizes(p).length) openProduct(id);
- else putInCart(id, null);
+ if (availableSizes(p).length || colorsOf(p).length > 1) openProduct(id);
+ else putInCart(id, null, colorsOf(p)[0] || null);
 }
 
-function putInCart(id, size) {
+function putInCart(id, size, color) {
  if (!findProduct(id)) return false;
- const key = size ? id+"-"+size : String(id);
- if (!cart[key]) cart[key] = {id, size, quantity:0};
+ const key = [id, size, color].filter(Boolean).join("-");
+ if (!cart[key]) cart[key] = {id, size, color, quantity:0};
  return changeQty(key, 1);
 }
 
@@ -228,7 +252,10 @@ function changeQty(key, delta) {
  const p = item && findProduct(item.id);
  if (!p) return false;
  const before = item.quantity;
- item.quantity = Math.min(before + delta, stockFor(p, item.size));
+ // остаток по размеру общий для всех цветов
+ const others = Object.values(cart).filter(x => x !== item && String(x.id) === String(item.id) && x.size === item.size)
+  .reduce((sum, x) => sum + x.quantity, 0);
+ item.quantity = Math.min(before + delta, stockFor(p, item.size) - others);
  const changed = item.quantity !== before;
  if (item.quantity <= 0) delete cart[key];
  renderCart();
@@ -252,8 +279,9 @@ function renderCart() {
   total += Number(p.price) * item.quantity;
   return `
    <div class="cart-item">
-    <div><b>${escapeHTML(p.name)}</b><br>
-     <small>${item.size?t.size+": "+escapeHTML(item.size)+" · ":""}${money(p.price)}</small></div>
+    <img class="cart-photo" src="${escapeHTML(photoFor(p, item.color))}" alt="">
+    <div style="flex:1"><b>${escapeHTML(p.name)}</b><br>
+     <small>${item.color?escapeHTML(item.color)+" · ":""}${item.size?t.size+": "+escapeHTML(item.size)+" · ":""}${money(p.price)}</small></div>
     <div class="qty">
      <button data-key="${escapeHTML(key)}" onclick="changeQty(this.dataset.key,-1)">−</button>
      ${item.quantity}
@@ -302,7 +330,7 @@ $("orderForm").addEventListener("submit", async event => {
    customer_name: $("orderName").value.trim(),
    phone: $("orderPhone").value.trim(),
    address: $("orderAddress").value.trim(),
-   items: Object.values(cart).map(({id, size, quantity}) => ({id, size, quantity}))
+   items: Object.values(cart).map(({id, size, color, quantity}) => ({id, size, color, quantity}))
   }});
   if (error) {
    let message = error.message;
@@ -342,4 +370,3 @@ for (let i = 0; i < 25; i++) {
  flake.style.animationDelay = -Math.random()*12 + "s";
  document.body.appendChild(flake);
 }
-
