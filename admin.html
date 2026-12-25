@@ -57,6 +57,7 @@ nav button.active{background:#f5c96b;color:#4a2500}
   <h2 id="formTitle">Добавить товар</h2>
   <input id="name" required maxlength="150" placeholder="Название товара">
   <input id="price" type="number" min="0" required placeholder="Цена (UZS)">
+  <input id="oldPrice" type="number" min="0" placeholder="Старая цена (для скидки, можно пусто)">
   <select id="category"></select>
   <select id="country" required>
    <option value="">Выберите страну товара</option>
@@ -256,6 +257,7 @@ function editProduct(p) {
  editingId = p.id;
  $("name").value = p.name || "";
  $("price").value = p.price ?? "";
+ $("oldPrice").value = p.old_price ?? "";
  addCategory(p.category);
  $("category").value = p.category || "";
  $("country").value = p.country || "";
@@ -306,7 +308,7 @@ $("productForm").addEventListener("submit", async event => {
   const sizes = {};
   document.querySelectorAll("[data-size]").forEach(i => sizes[i.dataset.size] = Number(i.value || 0));
   const payload = {
-   name:$("name").value.trim(), price:Number($("price").value), sizes,
+   name:$("name").value.trim(), price:Number($("price").value), old_price:Number($("oldPrice").value) || null, sizes,
    category:$("category").value, country:$("country").value, color:$("color").value.trim(),
    description:$("description").value.trim(), image_url:images[0], images
   };
