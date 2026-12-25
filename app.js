@@ -325,7 +325,7 @@ $("orderForm").addEventListener("submit", async event => {
  button.textContent = t.sending;
  $("orderStatus").textContent = "";
  try {
-  const {data, error} = await db.functions.invoke("create-order", {body: {
+  const {data, error} = await db.functions.invoke("clever-function", {body: {
    initData: tg?.initData || "",
    customer_name: $("orderName").value.trim(),
    phone: $("orderPhone").value.trim(),
