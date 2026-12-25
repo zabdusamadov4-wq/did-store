@@ -73,6 +73,24 @@ h2{font-size:20px;margin:24px 0 14px}
 .flake{position:fixed;top:-20px;z-index:4;color:#9dbbe0;pointer-events:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(30px,105vh)}}
 @media(prefers-reduced-motion:reduce){.flake{display:none}.hero::before{animation:none}}
+/* СТИЛЬ МАРКЕТПЛЕЙСА */
+:root{--bg:#f4f4f7;--card:#fff;--brown:#1f2030;--muted:#8a8c99;--accent:#7000ff;--line:#e8e8ee}
+.add,.cat.active,.size.active{background:#7000ff;color:#fff}
+.product{border:0;box-shadow:0 1px 8px #0000000f;display:flex;flex-direction:column}
+.product img{aspect-ratio:3/4}
+.product-info{display:flex;flex-direction:column;flex:1}
+.product-info .price{order:-1;font-size:17px;color:#7000ff;margin:0 0 5px}
+.product-info .product-name{font-weight:400}
+.product-info .add{margin-top:auto;border-radius:12px}
+.search{position:sticky;top:76px;z-index:4;background:#fff}
+#detailContent .price{font-size:24px;color:#7000ff}
+#detailAdd{position:sticky;bottom:0;padding:16px;font-size:16px;border-radius:14px;box-shadow:0 -4px 16px #0000001f}
+.mini{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.swatch{flex:none;width:72px;padding:3px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--brown);font-size:11px;overflow:hidden}
+.swatch.active{border-color:#7000ff;box-shadow:0 0 0 1px #7000ff}
+.swatch img{display:block;width:100%;height:80px;object-fit:cover;border-radius:8px}
+.cart-photo{width:54px;height:70px;object-fit:cover;border-radius:8px}
+.bottom strong,.logo span{color:#7000ff}
 </style>
 </head>
 <body>
@@ -139,6 +157,6 @@ h2{font-size:20px;margin:24px 0 14px}
 </div>
 
 <script src="texts.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
