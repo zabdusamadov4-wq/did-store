@@ -41,13 +41,19 @@ nav button.active{color:#dfbd79}
   <input id="name" required maxlength="150" placeholder="Название товара">
   <input id="price" type="number" min="0" required placeholder="Цена (UZS)">
   <select id="category"></select>
+  <select id="country" required>
+   <option value="">Выберите страну товара</option>
+   <option value="china">🇨🇳 Китай</option>
+   <option value="usa">🇺🇸 Америка</option>
+   <option value="turkey">🇹🇷 Турция</option>
+  </select>
   <input id="color" placeholder="Цвета: чёрный, белый...">
   <textarea id="description" placeholder="Описание"></textarea>
   <label>Фото товара (до 20). Первое фото главное.</label>
   <input id="photo" type="file" accept="image/*" multiple>
   <div class="muted" id="photoStatus"></div>
   <div class="thumbs" id="thumbs"></div>
-  <label>Количество по размерам</label>
+  <label>Количество по размерам: одежда S–XXL, обувь 36–46. Ненужные оставьте 0.</label>
   <div class="sizes" id="sizes"></div>
   <button class="btn" id="saveProduct">Сохранить товар</button>
   <button class="btn secondary" id="cancelEdit" type="button" hidden>Отмена</button>
@@ -89,7 +95,7 @@ nav button.active{color:#dfbd79}
 "use strict";
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
-const SIZES = ["S","M","L","XL","XXL"];
+const SIZES = ["S","M","L","XL","XXL","36","37","38","39","40","41","42","43","44","45","46"];
 const MAX_PHOTOS = 20;
 const DEFAULT_CATEGORIES = ["Мужская одежда","Женская одежда","Детская одежда","Обувь","Аксессуары"];
 let db, editingId = null, theme = {};
@@ -235,6 +241,7 @@ function editProduct(p) {
  $("price").value = p.price ?? "";
  addCategory(p.category);
  $("category").value = p.category || "";
+ $("country").value = p.country || "";
  $("color").value = p.color || "";
  $("description").value = p.discription || "";
  photos = (p.images?.length ? [...p.images] : [p.image_url]).filter(Boolean);
@@ -250,7 +257,8 @@ function productCard(p) {
  card.append(
   make("h3","",p.name),
   make("p","",money(p.price)),
-  make("p","muted",SIZES.map(s => s + ": " + Number(p.sizes?.[s] || 0)).join(" · ")),
+  make("p","muted","Страна: " + ({china:"Китай", usa:"Америка", turkey:"Турция"}[p.country] || "не указана")),
+  make("p","muted",SIZES.filter(s => Number(p.sizes?.[s]) > 0).map(s => s + ": " + p.sizes[s]).join(" · ") || "Без размеров"),
   button("Изменить","secondary",() => editProduct(p)),
   button("Удалить","danger",() => remove("delete_product", p.id, p.name, async () => {
    if (editingId === p.id) resetForm();
@@ -282,7 +290,7 @@ $("productForm").addEventListener("submit", async event => {
   document.querySelectorAll("[data-size]").forEach(i => sizes[i.dataset.size] = Number(i.value || 0));
   const payload = {
    name:$("name").value.trim(), price:Number($("price").value), sizes,
-   category:$("category").value, color:$("color").value.trim(),
+   category:$("category").value, country:$("country").value, color:$("color").value.trim(),
    description:$("description").value.trim(), image_url:images[0], images
   };
   if (id === null) await call("add_product", payload);
