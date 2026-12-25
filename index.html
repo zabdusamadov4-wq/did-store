@@ -115,6 +115,10 @@ main .empty,main .status{color:#dfe9ff}
 .bottom button{color:#ffe9e9}
 .flake{color:#fff;z-index:6;text-shadow:0 0 6px #fff}
 </style>
+<style>
+#orderPay{width:100%;margin-bottom:10px;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--brown)}
+.delivery{font-size:13px;line-height:1.6;background:#fff;color:#49382b;border:1px solid var(--line);border-radius:12px;padding:12px}
+</style>
 </head>
 <body>
 
@@ -159,6 +163,7 @@ main .empty,main .status{color:#dfe9ff}
       <input id="orderName" required maxlength="100" autocomplete="name">
       <input id="orderPhone" type="tel" required maxlength="30" autocomplete="tel">
       <input id="orderAddress" required maxlength="300" autocomplete="street-address">
+      <p class="delivery" id="deliveryInfo"></p>
       <button class="add" id="orderButton" type="submit"></button>
     </form>
     <p class="status" id="orderStatus"></p>
@@ -180,6 +185,7 @@ main .empty,main .status{color:#dfe9ff}
 </div>
 
 <script src="texts.js?v=2"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=11"></script>
+<script src="extra.js?v=2"></script>
 </body>
 </html>
