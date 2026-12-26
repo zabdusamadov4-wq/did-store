@@ -191,4 +191,34 @@ renderProduct = function () {
   `<button data-id="${escapeHTML(x.id)}" onclick="openProduct(this.dataset.id)"><img src="${escapeHTML(x.image_url)}" alt="">${escapeHTML(x.name)}<br><b>${money(x.price)}</b></button>`).join("")}</div>`);
 };
 
+/* Отдельная кнопка поддержки на главном экране */
+document.head.insertAdjacentHTML("beforeend", `<style>
+#supportButton{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:9;border:2px solid #f5c96b;border-radius:30px;padding:13px 17px;background:#c3172f;color:#fff;font-weight:700;box-shadow:0 6px 18px #0005}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<button id="supportButton"></button>`);
+
+function openSupport() {
+ const title = CHAT[lang].title;
+ $("profileTitle").textContent = "💬 " + title;
+ $("profileContent").innerHTML = `<div class="profile-card"><div>...</div></div>`;
+ const box = $("profileContent").querySelector(".profile-card div");
+ if (tg?.initData) loadChat(box);
+ else box.textContent = translations[lang].notTelegram;
+ openDrawer("profileDrawer");
+}
+$("supportButton").onclick = openSupport;
+
+const profileWithChat = openProfile;
+openProfile = function () {
+ $("profileTitle").textContent = translations[lang].profileTitle;
+ return profileWithChat();
+};
+
+const languageBeforeSupport = applyLanguage;
+applyLanguage = function () {
+ languageBeforeSupport();
+ $("supportButton").textContent = "💬 " + CHAT[lang].title;
+};
+$("langBtn").addEventListener("click", () => $("supportButton").textContent = "💬 " + CHAT[lang].title);
+
 applyLanguage();
