@@ -71,7 +71,7 @@ nav button.active{background:#f5c96b;color:#4a2500}
   <input id="photo" type="file" accept="image/*" multiple>
   <div class="muted" id="photoStatus"></div>
   <div class="thumbs" id="thumbs"></div>
-  <label>Количество по размерам: одежда S–XXL, обувь 36–46. Ненужные оставьте 0.</label>
+  <label>Количество по размерам: одежда S–5XL, обувь 36–46. Ненужные оставьте 0.</label>
   <div class="sizes" id="sizes"></div>
   <button class="btn" id="saveProduct">Сохранить товар</button>
   <button class="btn secondary" id="cancelEdit" type="button" hidden>Отмена</button>
@@ -113,7 +113,7 @@ nav button.active{background:#f5c96b;color:#4a2500}
 "use strict";
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
-const SIZES = ["S","M","L","XL","XXL","36","37","38","39","40","41","42","43","44","45","46"];
+const SIZES = ["S","M","L","XL","XXL","3XL","4XL","5XL","36","37","38","39","40","41","42","43","44","45","46"];
 const MAX_PHOTOS = 20;
 const DEFAULT_CATEGORIES = ["Мужская одежда","Женская одежда","Детская одежда","Обувь","Аксессуары"];
 let db, editingId = null, theme = {};
