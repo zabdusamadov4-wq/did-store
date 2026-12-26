@@ -146,4 +146,49 @@ openProfile = async function () {
  await done;
 };
 
+/* Большие размеры */
+SIZES.splice(SIZES.indexOf("XXL") + 1, 0, "3XL", "4XL", "5XL");
+
+/* Сортировка, «Новинка», похожие товары */
+document.head.insertAdjacentHTML("beforeend", `<style>
+.new{position:absolute;top:10px;left:10px;background:#0f8a4a;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:4px 7px}
+#sortSelect{width:100%;padding:11px;margin-bottom:12px;border:1px solid #e9dfd1;border-radius:12px;font:inherit;background:#fff;color:#49382b}
+.similar{display:flex;gap:10px;overflow-x:auto;margin:10px 0 20px}
+.similar button{flex:none;width:110px;border:0;background:#fff;border-radius:12px;padding:6px;color:#49382b;font-size:12px}
+.similar img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+</style>`);
+const MORE = {
+ ru:{def:"Сначала новые", low:"Сначала дешёвые", high:"Сначала дорогие", new:"Новинка", similar:"Похожие товары"},
+ uz:{def:"Avval yangilari", low:"Avval arzonlari", high:"Avval qimmatlari", new:"Yangi", similar:"O‘xshash mahsulotlar"}
+};
+$("products").insertAdjacentHTML("beforebegin", `<select id="sortSelect"></select>`);
+$("sortSelect").onchange = () => renderProducts();
+
+const productsBeforeSort = renderProducts;
+renderProducts = function () {
+ productsBeforeSort();
+ const m = MORE[lang], sort = $("sortSelect").value || "def";
+ $("sortSelect").innerHTML = ["def","low","high"].map(v => `<option value="${v}">${m[v]}</option>`).join("");
+ $("sortSelect").value = sort;
+ const cards = [...document.querySelectorAll("#products .product")];
+ const productOf = card => findProduct(card.querySelector("[data-id]").dataset.id);
+ if (sort !== "def") cards.sort((a, b) => (productOf(a).price - productOf(b).price) * (sort === "low" ? 1 : -1))
+  .forEach(card => $("products").appendChild(card));
+ cards.forEach(card => {
+  if (Date.now() - new Date(productOf(card).created_at) < 7 * 864e5)
+   card.insertAdjacentHTML("beforeend", `<span class="new">${m.new}</span>`);
+ });
+};
+
+const productBeforeSimilar = renderProduct;
+renderProduct = function () {
+ productBeforeSimilar();
+ const p = findProduct(openedId);
+ if (!p || !p.category) return;
+ const list = allProducts.filter(x => x.category === p.category && x.id !== p.id).slice(0, 8);
+ if (!list.length) return;
+ $("detailAdd").insertAdjacentHTML("beforebegin", `<b>${MORE[lang].similar}</b><div class="similar">${list.map(x =>
+  `<button data-id="${escapeHTML(x.id)}" onclick="openProduct(this.dataset.id)"><img src="${escapeHTML(x.image_url)}" alt="">${escapeHTML(x.name)}<br><b>${money(x.price)}</b></button>`).join("")}</div>`);
+};
+
 applyLanguage();
